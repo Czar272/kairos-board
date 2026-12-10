@@ -11,3 +11,8 @@ Este repositorio es público y trae únicamente **código y datos de ejemplo**. 
 ## Estado
 
 Diseño definido, implementación por empezar (H0: contrato y lector).
+
+## Licencia
+
+- `spec/`, `packages/roadmap` y `packages/cli`: [MIT](LICENSE).
+- `packages/api` y `packages/web`: [AGPL-3.0](LICENSES/AGPL-3.0.txt). Si ofreces una versión modificada del servidor como servicio, debes publicar su código.
