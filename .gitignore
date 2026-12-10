@@ -1,0 +1,34 @@
+# Datos reales del tablero: nunca se suben a git.
+# Solo se versionan los datos de ejemplo en data/ejemplo/.
+tablero.json
+radar.json
+/data/*
+!/data/ejemplo/
+/salida/
+*.local.json
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+.wrangler/
+.dev.vars
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+*.log
+npm-debug.log*
+
+# Python (motor)
+__pycache__/
+*.pyc
+.venv/
+
+# Editor y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
