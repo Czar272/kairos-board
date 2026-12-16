@@ -1,0 +1,8 @@
+{
+  "name": "@kairos-board/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Web de Kairos Board (Vite + React, PWA). Se implementa en H1.",
+  "license": "AGPL-3.0-only",
+  "type": "module"
+}
