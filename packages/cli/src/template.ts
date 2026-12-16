@@ -1,7 +1,7 @@
 // Plantilla de ROADMAP.md para `kairos init` y validación del nombre, puro (diseño §1.6 y §3.4).
 import { CONTROL, codePointLength } from "./text.js";
 
-const URL_FORMATO = "https://github.com/Czar272/kairos-board/blob/main/spec/roadmap-v1.md";
+const URL_FORMATO = "https://github.com/kairos-board/kairos-board/blob/main/spec/roadmap-v1.md";
 
 /** Texto exacto de §1.6, terminado en `\n`. `project` ya validado; `today` es la fecha local. */
 export function roadmapTemplate(project: string, today: string): string {

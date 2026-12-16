@@ -17,7 +17,7 @@
   "vars": {
     "APP_ORIGIN": "http://localhost:8787",
     "ENVIRONMENT": "dev",
-    "GITHUB_CLIENT_ID": "cliente-de-desarrollo",
+    "GITHUB_CLIENT_ID": "Ov23liuHvDLg6jct6oBx",
     "ALLOWED_GITHUB_IDS": ""
   }
 }

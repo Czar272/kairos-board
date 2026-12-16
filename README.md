@@ -35,7 +35,7 @@ Todavía no hay:
 Necesitas Node 22.19 o superior, pnpm 10 y git.
 
 ```sh
-git clone https://github.com/Czar272/kairos-board.git
+git clone https://github.com/kairos-board/kairos-board.git
 cd kairos-board
 pnpm install
 pnpm build

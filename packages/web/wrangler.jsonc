@@ -24,7 +24,7 @@
   "vars": {
     "APP_ORIGIN": "http://localhost:8788",
     "ENVIRONMENT": "dev",
-    "GITHUB_CLIENT_ID": "cliente-de-desarrollo"
+    "GITHUB_CLIENT_ID": "Ov23liuHvDLg6jct6oBx"
   },
   "env": {
     "production": {
@@ -39,7 +39,7 @@
       "vars": {
         "APP_ORIGIN": "https://kairos-board.pages.dev",
         "ENVIRONMENT": "production",
-        "GITHUB_CLIENT_ID": "pendiente-de-la-oauth-app"
+        "GITHUB_CLIENT_ID": "Ov23lix3nl8E68o2uROE"
       }
     },
     "preview": {

@@ -43,7 +43,7 @@ Variables de entorno:
   KAIROS_SERVER     Servidor para el que vale KAIROS_TOKEN, si no es el predeterminado.
   KAIROS_SKIP_HOOK  Con 1, el hook de post-commit no envía nada.
 
-Formato del ROADMAP: https://github.com/Czar272/kairos-board/blob/main/spec/roadmap-v1.md
+Formato del ROADMAP: https://github.com/kairos-board/kairos-board/blob/main/spec/roadmap-v1.md
 `;
 
 export async function main(argv: string[], deps: Deps): Promise<number> {
