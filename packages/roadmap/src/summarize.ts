@@ -1,6 +1,11 @@
-import type { Detail, Milestone, Next, ParsedMilestone, ParsedRoadmap, ProjectSummary, Track } from "./types.js";
+import { decimalToNumber, percentExact, sumDecimal, type Decimal } from "./decimal.js";
+import { exactSums, exactWeight, setExactSums } from "./exact.js";
+import type { Detail, Milestone, Next, ParsedMilestone, ParsedRoadmap, ProjectSummary, Task, Track } from "./types.js";
 
-/** Redondeo a entero, al par cuando la parte decimal es exactamente 0,5 (§3). Igual que round() de Python. */
+/**
+ * Redondeo a entero, al par cuando la parte decimal es exactamente 0,5 (§3). Igual que round() de Python.
+ * El porcentaje ya no la usa (se calcula exacto con percentExact); se conserva por compatibilidad.
+ */
 export function roundHalfEven(x: number): number {
   const floor = Math.floor(x);
   const diff = x - floor;
@@ -9,8 +14,13 @@ export function roundHalfEven(x: number): number {
   return floor % 2 === 0 ? floor : floor + 1;
 }
 
-const percentOf = (done: number, total: number) => (total === 0 ? null : roundHalfEven((100 * done) / total));
-const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+/** Sumas exactas de peso hecho y total de unas casillas (§3). */
+function weightSums(tasks: Task[]): { done: Decimal; total: Decimal } {
+  return {
+    done: sumDecimal(tasks.filter((t) => t.done).map(exactWeight)),
+    total: sumDecimal(tasks.map(exactWeight)),
+  };
+}
 
 export interface SummarizeOptions {
   /** Ruta del ROADMAP relativa a la raíz del proyecto, con `/`. */
@@ -23,31 +33,31 @@ export interface SummarizeOptions {
 /** Calcula una pista con la forma de `kairos.snapshot/v1`. */
 export function summarizeTrack(parsed: ParsedRoadmap, opts: SummarizeOptions): Track {
   const all = parsed.milestones.flatMap((m) => m.tasks);
-  const weight_total = sum(all.map((t) => t.weight));
-  const weight_done = sum(all.filter((t) => t.done).map((t) => t.weight));
+  const sums = weightSums(all);
 
-  return {
+  const track: Track = {
     name: parsed.frontmatter.track,
     file: opts.file,
     status: parsed.frontmatter.status,
     scope: parsed.frontmatter.scope,
     updated: parsed.frontmatter.updated,
     goal: parsed.goal,
-    percent: percentOf(weight_done, weight_total),
-    weight_done,
-    weight_total,
+    percent: percentExact(sums.done, sums.total),
+    weight_done: decimalToNumber(sums.done),
+    weight_total: decimalToNumber(sums.total),
     milestones: milestonesWithDeadlines(parsed.milestones, opts),
     next: nextOf(parsed.milestones),
     external_pending: all.filter((t) => t.external && !t.done).map((t) => t.text),
     radar: parsed.radar.map((r) => ({ ...r })),
   };
+  setExactSums(track, sums);
+  return track;
 }
 
 function milestonesWithDeadlines(ms: ParsedMilestone[], opts: SummarizeOptions): Milestone[] {
   let risk = false; // algún hito anterior vencido, o en riesgo sin completar (§5)
   return ms.map((m) => {
-    const weight_total = sum(m.tasks.map((t) => t.weight));
-    const weight_done = sum(m.tasks.filter((t) => t.done).map((t) => t.weight));
+    const sums = weightSums(m.tasks);
     const complete = m.tasks.every((t) => t.done);
 
     let deadline: Milestone["deadline"] = null;
@@ -60,15 +70,16 @@ function milestonesWithDeadlines(ms: ParsedMilestone[], opts: SummarizeOptions):
     const out: Milestone = {
       id: m.id,
       name: m.name,
-      percent: percentOf(weight_done, weight_total),
+      percent: percentExact(sums.done, sums.total),
       done: m.tasks.filter((t) => t.done).length,
       total: m.tasks.length,
-      weight_done,
-      weight_total,
+      weight_done: decimalToNumber(sums.done),
+      weight_total: decimalToNumber(sums.total),
       complete,
       deadline,
     };
-    if (opts.detail === "full") out.tasks = m.tasks.map((t) => ({ ...t }));
+    // Campos explícitos: solo lo que define el snapshot.
+    if (opts.detail === "full") out.tasks = m.tasks.map((t) => ({ text: t.text, done: t.done, weight: t.weight, external: t.external }));
     return out;
   });
 }
@@ -96,13 +107,14 @@ function nextOf(ms: ParsedMilestone[]): Next {
 
 /** Totales de un proyecto con una o más pistas (§6). */
 export function summarizeProject(name: string, tracks: Track[]): ProjectSummary {
-  const weight_total = sum(tracks.map((t) => t.weight_total));
-  const weight_done = sum(tracks.map((t) => t.weight_done));
+  const sums = tracks.map(exactSums);
+  const done = sumDecimal(sums.map((s) => s.done));
+  const total = sumDecimal(sums.map((s) => s.total));
   return {
     name,
     scope: tracks.every((t) => t.scope === "defined") ? "defined" : "draft",
-    percent: percentOf(weight_done, weight_total),
-    weight_done,
-    weight_total,
+    percent: percentExact(done, total),
+    weight_done: decimalToNumber(done),
+    weight_total: decimalToNumber(total),
   };
 }

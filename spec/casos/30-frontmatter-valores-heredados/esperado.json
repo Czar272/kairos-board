@@ -1,0 +1,30 @@
+{
+  "_calculo": "«toString» y «valueOf» no están en la tabla de §2.1 aunque sean nombres de Object.prototype: estado → active y alcance → draft, con aviso en las líneas 2 y 3. «constructor» y «__proto__» son claves desconocidas que no coinciden con ninguna de la tabla salvo mayúsculas: se ignoran sin aviso. H0: 1 de 2 = 50.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 50,
+    "weight_done": 1,
+    "weight_total": 2,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Semillero", "percent": 50, "done": 1, "total": 2,
+        "weight_done": 1, "weight_total": 2, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Comprar macetas", "done": true, "weight": 1, "external": false },
+          { "text": "Sembrar albahaca", "done": false, "weight": 1, "external": false }
+        ]
+      }
+    ],
+    "next": { "milestone": "H0 — Semillero", "task": "Sembrar albahaca", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": [{ "line": 2 }, { "line": 3 }]
+}

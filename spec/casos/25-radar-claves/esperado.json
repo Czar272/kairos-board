@@ -1,0 +1,66 @@
+{
+  "_calculo": "La línea 8 termina con dos espacios y la 11 con tres. Clave: primer grupo sin espacios en blanco ni «:» al final (se quitan todos): «Préstamos::» → «Préstamos», «Socios » → «Socios». Valor: sin espacios a los lados. Líneas 9 y 10: la clave queda vacía («:» y « ») → no son temas, aviso. H0 0/1 = 0.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 0,
+    "weight_done": 0,
+    "weight_total": 1,
+    "milestones": [
+      {
+        "id": "H0",
+        "name": "H0 — Catálogo",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Etiquetar libros",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      }
+    ],
+    "next": {
+      "milestone": "H0 — Catálogo",
+      "task": "Etiquetar libros",
+      "waiting_on": [],
+      "meanwhile": null
+    },
+    "external_pending": [],
+    "radar": [
+      {
+        "key": "Préstamos",
+        "value": "40 por semana"
+      },
+      {
+        "key": "Socios",
+        "value": "120"
+      },
+      {
+        "key": "Donaciones",
+        "value": "cajas de libros"
+      }
+    ]
+  },
+  "warnings": [
+    {
+      "line": 9
+    },
+    {
+      "line": 10
+    }
+  ]
+}

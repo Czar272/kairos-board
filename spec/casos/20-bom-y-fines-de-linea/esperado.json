@@ -1,0 +1,81 @@
+{
+  "_calculo": "Bytes: BOM + «## H0 — Taller» LF, «- [x] Pintar paredes» CR, «- [ ] Comprar<U+2028>sillas» LF, «- [ ] Barrer» CRLF, «## H1 — Cierre [límite 2027-02-30]» CR, «- [ ] Entregar llaves» LF. El BOM no es parte de la línea 1, que abre H0 (§1.1). CR suelto, LF y CRLF terminan línea; U+2028 no: es espacio en blanco y se reduce a un espacio. H1: 2027-02-30 no existe → sin fecha, se quita del nombre, aviso en la línea 5 (la numeración cuenta el CR suelto). H0 1/3 = 33,3 → 33; H1 0/1 = 0. Pista 1/4 = 25.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 25,
+    "weight_done": 1,
+    "weight_total": 4,
+    "milestones": [
+      {
+        "id": "H0",
+        "name": "H0 — Taller",
+        "percent": 33,
+        "done": 1,
+        "total": 3,
+        "weight_done": 1,
+        "weight_total": 3,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Pintar paredes",
+            "done": true,
+            "weight": 1,
+            "external": false
+          },
+          {
+            "text": "Comprar sillas",
+            "done": false,
+            "weight": 1,
+            "external": false
+          },
+          {
+            "text": "Barrer",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H1",
+        "name": "H1 — Cierre",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Entregar llaves",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      }
+    ],
+    "next": {
+      "milestone": "H0 — Taller",
+      "task": "Comprar sillas",
+      "waiting_on": [],
+      "meanwhile": null
+    },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": [
+    {
+      "line": 5
+    }
+  ]
+}

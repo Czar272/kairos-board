@@ -42,11 +42,11 @@ NN-nombre/
 
 ## Cómo comparar
 
-- `track`, `tracks` y `project`: igualdad exacta de JSON (los números se comparan por valor: `3` y `3.0` son iguales).
+- `track`, `tracks` y `project`: igualdad exacta de JSON (los números se comparan como double IEEE-754: `3` y `3.0` son iguales).
 - **Avisos:** se comparan solo las líneas (y el archivo, en los casos de proyecto). Se toma el conjunto de líneas con al menos un aviso, sin repetir y ordenado. El texto del mensaje no es parte del contrato, y tampoco cuántos avisos se emiten para una misma línea.
 
 ## Cómo usarlos
 
-Para cada carpeta: lee el archivo como UTF-8 sin tocar sus bytes (el caso 17 tiene BOM y finales CRLF), ejecuta tu lector con el `today` y el `detail` del caso y compara como se indica arriba. En este repo lo hace `packages/roadmap/test/casos.test.ts`.
+Para cada carpeta: lee el archivo como UTF-8 sin tocar sus bytes (varios casos traen bytes especiales a propósito: el 17 tiene BOM y finales CRLF; el 20, CR suelto y U+2028; el 21, NBSP y dígitos árabes; el 28 y el 29, BOM), ejecuta tu lector con el `today` y el `detail` del caso y compara como se indica arriba. En este repo lo hace `packages/roadmap/test/casos.test.ts`.
 
 El archivo `.gitattributes` de esta carpeta evita que git convierta los finales de línea.

@@ -1,6 +1,6 @@
 {
   "name": "@kairos-board/roadmap",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Lector del formato de ROADMAP v1 de Kairos Board: avance, siguiente tarea y fechas límite.",
   "license": "MIT",
   "type": "module",

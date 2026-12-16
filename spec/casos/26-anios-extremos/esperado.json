@@ -1,0 +1,164 @@
+{
+  "_calculo": "Una fecha válida tiene AAAA entre 0001 y 9999, en el calendario gregoriano proléptico. Hoy 2027-03-15. H0 (0001-01-01) completo → cumplido. H1 (9999-12-31, firme): ningún anterior vencido → a tiempo. H2: 0004 es bisiesto (divisible entre 4, no entre 100) → fecha válida, ya pasó → vencido. H3: el año 0000 está fuera de rango → etiqueta inválida, sin fecha, aviso en la línea 12. H4: 0100 no es bisiesto (divisible entre 100, no entre 400) → inválida, aviso en la línea 15. Ni H3 ni H4 propagan, pero H2 está vencido → H5 en riesgo. Todas las etiquetas se quitan del nombre. Pista 1/6 = 16,7 → 17.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 17,
+    "weight_done": 1,
+    "weight_total": 6,
+    "milestones": [
+      {
+        "id": "H0",
+        "name": "H0 — Inauguración",
+        "percent": 100,
+        "done": 1,
+        "total": 1,
+        "weight_done": 1,
+        "weight_total": 1,
+        "complete": true,
+        "deadline": {
+          "date": "0001-01-01",
+          "firm": false,
+          "status": "met"
+        },
+        "tasks": [
+          {
+            "text": "Cortar la cinta",
+            "done": true,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H1",
+        "name": "H1 — Cápsula del tiempo",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": {
+          "date": "9999-12-31",
+          "firm": true,
+          "status": "on_time"
+        },
+        "tasks": [
+          {
+            "text": "Enterrar la cápsula",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H2",
+        "name": "H2 — Primer bisiesto",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": {
+          "date": "0004-02-29",
+          "firm": false,
+          "status": "overdue"
+        },
+        "tasks": [
+          {
+            "text": "Restaurar el calendario",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H3",
+        "name": "H3 — Año cero",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Buscar el año cero",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H4",
+        "name": "H4 — Siglo sin bisiesto",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Revisar el siglo",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H5",
+        "name": "H5 — Último día",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": {
+          "date": "9999-12-31",
+          "firm": false,
+          "status": "at_risk"
+        },
+        "tasks": [
+          {
+            "text": "Apagar las luces",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      }
+    ],
+    "next": {
+      "milestone": "H1 — Cápsula del tiempo",
+      "task": "Enterrar la cápsula",
+      "waiting_on": [],
+      "meanwhile": null
+    },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": [
+    {
+      "line": 12
+    },
+    {
+      "line": 15
+    }
+  ]
+}

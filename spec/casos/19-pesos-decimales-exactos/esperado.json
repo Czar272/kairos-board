@@ -1,0 +1,89 @@
+{
+  "_calculo": "Aritmética decimal exacta (§3). H0: hecho 0,1 + 0,4 = 0,5; total 0,1 + 0,4 + 0,2 + 0,1 = 0,8 → 62,5 → 62 (al par). Con double el total da 0,7999999999999999 y el porcentaje 62,500…01 → 63. H1: 0,1 + 0,2 = 0,3 exacto (no 0.30000000000000004) → 100. Pista: 0,8 / 1,1 = 72,7… → 73.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 73,
+    "weight_done": 0.8,
+    "weight_total": 1.1,
+    "milestones": [
+      {
+        "id": "H0",
+        "name": "H0 — Riego",
+        "percent": 62,
+        "done": 2,
+        "total": 4,
+        "weight_done": 0.5,
+        "weight_total": 0.8,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Revisar goteo",
+            "done": true,
+            "weight": 0.1,
+            "external": false
+          },
+          {
+            "text": "Cambiar mangueras",
+            "done": true,
+            "weight": 0.4,
+            "external": false
+          },
+          {
+            "text": "Instalar temporizador",
+            "done": false,
+            "weight": 0.2,
+            "external": false
+          },
+          {
+            "text": "Limpiar filtros",
+            "done": false,
+            "weight": 0.1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H1",
+        "name": "H1 — Semillas",
+        "percent": 100,
+        "done": 2,
+        "total": 2,
+        "weight_done": 0.3,
+        "weight_total": 0.3,
+        "complete": true,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Comprar semillas",
+            "done": true,
+            "weight": 0.1,
+            "external": false
+          },
+          {
+            "text": "Germinar en bandejas",
+            "done": true,
+            "weight": 0.2,
+            "external": false
+          }
+        ]
+      }
+    ],
+    "next": {
+      "milestone": "H0 — Riego",
+      "task": "Instalar temporizador",
+      "waiting_on": [],
+      "meanwhile": null
+    },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": []
+}

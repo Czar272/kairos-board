@@ -83,3 +83,24 @@ export interface ProjectSummary {
   weight_done: number;
   weight_total: number;
 }
+
+/** Aviso del lector dentro del snapshot: el `line` del lector más la pista de donde salió. */
+export interface SnapshotWarning {
+  file: string;
+  line: number;
+  message: string;
+}
+
+/** Contrato `kairos.snapshot/v1` (spec/snapshot-v1.schema.json). */
+export interface Snapshot {
+  schema: "kairos.snapshot/v1";
+  generated_at: string;
+  today: string;
+  detail: Detail;
+  reader: { name: string; version: string; format: "roadmap/v1" };
+  /** Se omite (no es null) cuando no hay commit. */
+  commit?: string;
+  project: ProjectSummary;
+  tracks: Track[];
+  warnings: SnapshotWarning[];
+}

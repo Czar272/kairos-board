@@ -1,0 +1,56 @@
+{
+  "_calculo": "proyecto y pista vacíos = ausentes (pista → null), sin aviso. «Estado» no es «estado»: se ignora, con aviso (línea 4). «estado» repetida: vale la última (terminado → done), aviso en la línea 6. «alcance» vacío: fuera de la tabla → draft, aviso en la línea 7. H0 1/1 = 100, completo: no hay siguiente hito.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "done",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 100,
+    "weight_done": 1,
+    "weight_total": 1,
+    "milestones": [
+      {
+        "id": "H0",
+        "name": "H0 — Archivo",
+        "percent": 100,
+        "done": 1,
+        "total": 1,
+        "weight_done": 1,
+        "weight_total": 1,
+        "complete": true,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Escanear actas",
+            "done": true,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      }
+    ],
+    "next": {
+      "milestone": null,
+      "task": null,
+      "waiting_on": [],
+      "meanwhile": null
+    },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": [
+    {
+      "line": 4
+    },
+    {
+      "line": 6
+    },
+    {
+      "line": 7
+    }
+  ]
+}

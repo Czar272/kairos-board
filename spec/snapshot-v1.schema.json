@@ -60,7 +60,7 @@
       "items": { "$ref": "#/$defs/track" }
     },
     "warnings": {
-      "description": "Warnings the reader must emit (invalid or repeated deadline tags, roadmap-v1 §2.5).",
+      "description": "Warnings the reader must emit (roadmap-v1): invalid frontmatter values, repeated or miscapitalized frontmatter keys, out-of-range weights, tasks without text, invalid, repeated or malformed deadline tags and radar topics without a key.",
       "type": "array",
       "maxItems": 100,
       "items": {
@@ -136,7 +136,11 @@
       "minimum": 0,
       "maximum": 100
     },
-    "weight": { "type": "number", "minimum": 0 },
+    "weight": {
+      "description": "The exact decimal value (roadmap-v1 §3) rounded to the nearest IEEE-754 double, written as the shortest JSON number for it: 0.1 + 0.2 is 0.3, not 0.30000000000000004. Above ~15 significant digits it may not be exact. percent is computed from the exact values and is authoritative: do not recompute it from these weights.",
+      "type": "number",
+      "minimum": 0
+    },
     "scope": {
       "description": "roadmap-v1 `alcance`: borrador → draft, definido → defined.",
       "enum": ["draft", "defined"]
@@ -214,7 +218,7 @@
           "pattern": "^H\\d+$"
         },
         "name": {
-          "description": "Heading without the deadline tag (roadmap-v1 §2.5).",
+          "description": "Heading without its deadline tags, valid or invalid; malformed tags stay (roadmap-v1 §2.5).",
           "$ref": "#/$defs/shortText"
         },
         "percent": { "$ref": "#/$defs/percent" },
@@ -274,7 +278,7 @@
           "oneOf": [{ "$ref": "#/$defs/shortText" }, { "type": "null" }]
         },
         "task": {
-          "description": "First pending non-external task of the next milestone, or null.",
+          "description": "First pending non-external task of the next milestone, or null. May be an empty string when that task has no text (roadmap-v1 §2.4).",
           "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }]
         },
         "waiting_on": {

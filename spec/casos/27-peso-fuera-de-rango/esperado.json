@@ -1,0 +1,108 @@
+{
+  "_calculo": "Un (peso N) con más de 15 dígitos significativos, o ≥ 1e15, es inválido: pesa 1, se quita del texto y avisa. Línea 4: 1e15 exacto (≥ 1e15). Línea 5: 16 dígitos significativos. Línea 6: 20 dígitos. Línea 12: 16 dígitos significativos. Avisos 4, 5, 6 y 12. Línea 7: «1e15» no cumple la expresión → texto normal, peso 1, sin aviso. Válidos: 999999999999999 (15 dígitos, < 1e15) y 0,000000000000001 (1 dígito significativo). H0: 2/4 = 50. H1: hecho 999999999999999; total 999999999999999 + 0,000000000000001 + 1 = 1000000000000000,000000000000001 (en JSON, el double más cercano: 1000000000000000); 99,99999999999990… → 100, aunque no está completo. Pista: hecho 2 + 999999999999999 = 1000000000000001; total 4 + 1000000000000000,000000000000001 (JSON 1000000000000004) → 99,9999999999997… → 100.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 100,
+    "weight_done": 1000000000000001,
+    "weight_total": 1000000000000004,
+    "milestones": [
+      {
+        "id": "H0",
+        "name": "H0 — Telescopio",
+        "percent": 50,
+        "done": 2,
+        "total": 4,
+        "weight_done": 2,
+        "weight_total": 4,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Montar el trípode",
+            "done": true,
+            "weight": 1,
+            "external": false
+          },
+          {
+            "text": "Contar estrellas",
+            "done": false,
+            "weight": 1,
+            "external": false
+          },
+          {
+            "text": "Pulir la lente",
+            "done": false,
+            "weight": 1,
+            "external": false
+          },
+          {
+            "text": "Limpiar el espejo (peso 1e15)",
+            "done": true,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H1",
+        "name": "H1 — Cúpula",
+        "percent": 100,
+        "done": 1,
+        "total": 3,
+        "weight_done": 999999999999999,
+        "weight_total": 1000000000000000,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Abrir la cúpula",
+            "done": true,
+            "weight": 999999999999999,
+            "external": false
+          },
+          {
+            "text": "Engrasar el riel",
+            "done": false,
+            "weight": 1e-15,
+            "external": false
+          },
+          {
+            "text": "Revisar el motor",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      }
+    ],
+    "next": {
+      "milestone": "H0 — Telescopio",
+      "task": "Contar estrellas",
+      "waiting_on": [],
+      "meanwhile": null
+    },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": [
+    {
+      "line": 4
+    },
+    {
+      "line": 5
+    },
+    {
+      "line": 6
+    },
+    {
+      "line": 12
+    }
+  ]
+}

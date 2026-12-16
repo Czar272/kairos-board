@@ -1,0 +1,162 @@
+{
+  "_calculo": "Encabezados en las líneas 3, 6, 9, 12, 15 y 18. Mal escritas (cumplen \\[l[ií]mite(?!\\p{L})[^\\]]*\\d[^\\]]*\\] pero no la sintaxis): no son etiqueta, quedan en el nombre y avisan, en las líneas 3, 6, 12 y 18. H1: la mal escrita no cuenta como primera etiqueta, así que vale 2027-04-01 y se quita del nombre. H2 no tiene dígito: no avisa. H4 es válida (\\s+, \\s* y mayúsculas) y firme. Hoy 2027-03-15; ningún hito anterior está vencido: H1 y H4 a tiempo. Pista 0/6 = 0.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 0,
+    "weight_done": 0,
+    "weight_total": 6,
+    "milestones": [
+      {
+        "id": "H0",
+        "name": "H0 — Stands [límite 2027-3-5]",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Reservar stands",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H1",
+        "name": "H1 — Carteles [límite 2027-3-5]",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": {
+          "date": "2027-04-01",
+          "firm": false,
+          "status": "on_time"
+        },
+        "tasks": [
+          {
+            "text": "Imprimir carteles",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H2",
+        "name": "H2 — Cuotas [límite de cuota]",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Cobrar cuotas",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H3",
+        "name": "H3 — Prensa [límite 2027-04-10 frme]",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Enviar nota",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H4",
+        "name": "H4 — Cierre",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": {
+          "date": "2027-05-01",
+          "firm": true,
+          "status": "on_time"
+        },
+        "tasks": [
+          {
+            "text": "Desmontar",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      },
+      {
+        "id": "H5",
+        "name": "H5 — Balance [límite: 2027-06-01]",
+        "percent": 0,
+        "done": 0,
+        "total": 1,
+        "weight_done": 0,
+        "weight_total": 1,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Cuadrar cuentas",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      }
+    ],
+    "next": {
+      "milestone": "H0 — Stands [límite 2027-3-5]",
+      "task": "Reservar stands",
+      "waiting_on": [],
+      "meanwhile": null
+    },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": [
+    {
+      "line": 3
+    },
+    {
+      "line": 6
+    },
+    {
+      "line": 12
+    },
+    {
+      "line": 18
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "_calculo": "Línea 5 es «- [ ] » con un espacio final: casilla de texto vacío, peso 1. Línea 6: texto vacío tras quitar la etiqueta, peso 2. Las dos cuentan y avisan. Línea 7 es «- [ ]» sin espacio tras «]»: no es casilla. Pesos 1 + 1 + 2 + 1 = 5, hecho 1 → 20; casillas 1 de 4. La siguiente tarea es la primera pendiente: texto vacío.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 20,
+    "weight_done": 1,
+    "weight_total": 5,
+    "milestones": [
+      {
+        "id": "H0",
+        "name": "H0 — Cajas",
+        "percent": 20,
+        "done": 1,
+        "total": 4,
+        "weight_done": 1,
+        "weight_total": 5,
+        "complete": false,
+        "deadline": null,
+        "tasks": [
+          {
+            "text": "Comprar cajas",
+            "done": true,
+            "weight": 1,
+            "external": false
+          },
+          {
+            "text": "",
+            "done": false,
+            "weight": 1,
+            "external": false
+          },
+          {
+            "text": "",
+            "done": false,
+            "weight": 2,
+            "external": false
+          },
+          {
+            "text": "Etiquetar cajas",
+            "done": false,
+            "weight": 1,
+            "external": false
+          }
+        ]
+      }
+    ],
+    "next": {
+      "milestone": "H0 — Cajas",
+      "task": "",
+      "waiting_on": [],
+      "meanwhile": null
+    },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": [
+    {
+      "line": 5
+    },
+    {
+      "line": 6
+    }
+  ]
+}
