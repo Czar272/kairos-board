@@ -1,0 +1,69 @@
+{
+  "schema": "kairos.snapshot/v1",
+  "generated_at": "2026-12-16T10:00:00-06:00",
+  "today": "2026-12-16",
+  "detail": "full",
+  "reader": { "name": "@kairos-board/roadmap", "version": "0.1.0", "format": "roadmap/v1" },
+  "commit": "a1b2c3d",
+  "project": {
+    "name": "Mi proyecto",
+    "scope": "defined",
+    "percent": 17,
+    "weight_done": 1,
+    "weight_total": 6
+  },
+  "tracks": [
+    {
+      "name": null,
+      "file": "ROADMAP.md",
+      "status": "active",
+      "scope": "defined",
+      "updated": "2026-12-10",
+      "goal": "qué significa terminar.",
+      "percent": 17,
+      "weight_done": 1,
+      "weight_total": 6,
+      "milestones": [
+        {
+          "id": "H0",
+          "name": "H0 — Base",
+          "percent": 20,
+          "done": 1,
+          "total": 3,
+          "weight_done": 1,
+          "weight_total": 5,
+          "complete": false,
+          "deadline": { "date": "2027-01-31", "firm": false, "status": "on_time" },
+          "tasks": [
+            { "text": "Tarea hecha", "done": true, "weight": 1, "external": false },
+            { "text": "Tarea con más peso", "done": false, "weight": 3, "external": false },
+            { "text": "Respuesta del cliente", "done": false, "weight": 1, "external": true }
+          ]
+        },
+        {
+          "id": "H1",
+          "name": "H1 — Entrega",
+          "percent": 0,
+          "done": 0,
+          "total": 1,
+          "weight_done": 0,
+          "weight_total": 1,
+          "complete": false,
+          "deadline": { "date": "2027-03-15", "firm": true, "status": "on_time" },
+          "tasks": [
+            { "text": "Otra tarea", "done": false, "weight": 1, "external": false }
+          ]
+        }
+      ],
+      "next": {
+        "milestone": "H0 — Base",
+        "task": "Tarea con más peso",
+        "waiting_on": [],
+        "meanwhile": null
+      },
+      "external_pending": ["Respuesta del cliente"],
+      "radar": [{ "key": "Tecnologías", "value": "React, Cloudflare Workers" }]
+    }
+  ],
+  "warnings": []
+}
