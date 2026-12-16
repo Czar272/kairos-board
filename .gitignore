@@ -32,3 +32,6 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Credenciales del CLI (nunca en el repo)
+credentials.json

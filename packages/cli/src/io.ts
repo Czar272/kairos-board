@@ -1,8 +1,8 @@
 // Entrada y salida: sistema de archivos y git (diseño §1.3 y §2.3; seguridad §1, §3 y §6; seguridad-impl A1, B2–B4).
 import { execFile, type ExecFileOptionsWithStringEncoding } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { constants } from "node:fs";
-import { lstat, open, realpath, stat } from "node:fs/promises";
+import { lstat, open, realpath, rename, rm, stat } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, parse, relative, resolve, sep } from "node:path";
 import { CONFIG_FILE } from "./config.js";
@@ -171,6 +171,79 @@ export async function readFileInRoot(realRoot: string, root: string, file: strin
     return { ok: false, problem: { kind: "read", file, detail: mensaje(e) } };
   } finally {
     await fh.close();
+  }
+}
+
+export type RegularRead =
+  | { ok: true; bytes: Buffer; mode: number }
+  | { ok: false; reason: "missing" | "symlink" | "not-file" | "too-big" }
+  | { ok: false; reason: "read"; detail: string };
+
+/**
+ * Lee un archivo que debe ser regular y no un enlace (H1-6: la apertura de B4). `lstat` primero; después se abre
+ * con O_NOFOLLOW y O_NONBLOCK, y el `fstat` del descriptor debe dar el mismo dev e ino que el `lstat`. Lee como
+ * máximo `maxBytes` + 1 bytes. Sirve para credentials.json y para el post-commit, que están fuera de la raíz.
+ */
+export async function readRegularFile(ruta: string, maxBytes: number): Promise<RegularRead> {
+  let revisado;
+  try {
+    revisado = await lstat(ruta);
+  } catch (e) {
+    if (codigo(e) === "ENOENT" || codigo(e) === "ENOTDIR") return { ok: false, reason: "missing" };
+    return { ok: false, reason: "read", detail: mensaje(e) };
+  }
+  if (revisado.isSymbolicLink()) return { ok: false, reason: "symlink" };
+  if (!revisado.isFile()) return { ok: false, reason: "not-file" };
+  if (revisado.size > maxBytes) return { ok: false, reason: "too-big" };
+
+  let fh;
+  try {
+    fh = await open(ruta, constants.O_RDONLY | constants.O_NONBLOCK | NO_SEGUIR);
+  } catch (e) {
+    if (codigo(e) === "ELOOP") return { ok: false, reason: "symlink" };
+    if (codigo(e) === "ENOENT") return { ok: false, reason: "missing" };
+    return { ok: false, reason: "read", detail: mensaje(e) };
+  }
+  try {
+    const st = await fh.stat();
+    if (!st.isFile() || st.dev !== revisado.dev || st.ino !== revisado.ino) return { ok: false, reason: "not-file" };
+    const buf = Buffer.alloc(maxBytes + 1);
+    let total = 0;
+    for (;;) {
+      const { bytesRead } = await fh.read(buf, total, buf.length - total, total);
+      if (bytesRead === 0) break;
+      total += bytesRead;
+      if (total > maxBytes) return { ok: false, reason: "too-big" };
+    }
+    return { ok: true, bytes: buf.subarray(0, total), mode: st.mode };
+  } catch (e) {
+    return { ok: false, reason: "read", detail: mensaje(e) };
+  } finally {
+    await fh.close();
+  }
+}
+
+/**
+ * Escribe `texto` en `ruta` de forma atómica: archivo temporal `<ruta>.<8 hex>.tmp` en la misma carpeta, creado con
+ * «wx» y el modo pedido (se fuerza con chmod, sin depender de la umask), y después `rename`. Si algo falla, borra
+ * el temporal y relanza el error.
+ */
+export async function writeAtomic(ruta: string, texto: string, mode: number): Promise<void> {
+  const tmp = `${ruta}.${randomBytes(4).toString("hex")}.tmp`;
+  let creado = false;
+  try {
+    const fh = await open(tmp, "wx", mode);
+    creado = true;
+    try {
+      await fh.chmod(mode);
+      await fh.writeFile(texto, "utf8");
+    } finally {
+      await fh.close();
+    }
+    await rename(tmp, ruta);
+  } catch (e) {
+    if (creado) await rm(tmp, { force: true });
+    throw e;
   }
 }
 

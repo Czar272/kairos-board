@@ -2,12 +2,16 @@
 import { posix } from "node:path";
 import type { Detail } from "@kairos-board/roadmap";
 import { jsonErrorOffset, lineColumn } from "./json.js";
+import { PROJECT_ID_RE, parseServer } from "./server.js";
 import { CONTROL, codePointLength, sanitize } from "./text.js";
 
 export interface KairosConfig {
   version: 1;
   tracks: string[];
   detail: Detail;
+  /** URL del servidor ya normalizada (sin `/` final). Si falta, se usa DEFAULT_SERVER (H1, §5.2). */
+  server?: string;
+  project_id?: string;
 }
 
 export const CONFIG_FILE = "kairos.json";
@@ -19,9 +23,14 @@ export class ConfigError extends Error {
   override name = "ConfigError";
 }
 
-/** Claves reservadas para H1: se aceptan y se ignoran, sin aviso. */
+/** Claves de H1: no se revisan como secretos (`project_id` contiene «id») y se validan aparte (§5.2). */
 const RESERVADAS = new Set(["server", "project_id"]);
 const CONOCIDAS = new Set(["version", "tracks", "detail"]);
+
+export const SERVER_ERROR =
+  "«server» en kairos.json debe ser una URL https:// sin usuario, query ni fragmento (o http://localhost para pruebas).";
+export const PROJECT_ID_ERROR =
+  "«project_id» en kairos.json no es válido: copia el id que muestra el tablero (p_ y 16 caracteres).";
 const SEGMENTOS_SECRETOS = new Set(["token", "secret", "password", "passwd", "key", "apikey", "credential", "credentials"]);
 
 /**
@@ -108,11 +117,48 @@ export function parseConfig(text: string): { config: KairosConfig; notes: string
     detail = d;
   }
 
+  const config: KairosConfig = { version: 1, tracks, detail };
+  if ("server" in dato) {
+    const s = dato["server"];
+    const r = typeof s === "string" ? parseServer(s) : { ok: false as const };
+    if (!r.ok) throw new ConfigError(SERVER_ERROR);
+    config.server = r.url;
+  }
+  if ("project_id" in dato) {
+    const id = dato["project_id"];
+    if (typeof id !== "string" || !PROJECT_ID_RE.test(id)) throw new ConfigError(PROJECT_ID_ERROR);
+    config.project_id = id;
+  }
+
   const notes = Object.keys(dato)
     .filter((k) => !CONOCIDAS.has(k) && !RESERVADAS.has(k))
     .map((k) => `clave desconocida en kairos.json: «${sanitize(k)}». Se ignora.`);
 
-  return { config: { version: 1, tracks, detail }, notes };
+  return { config, notes };
+}
+
+/** Lee el objeto crudo de kairos.json (ya validado con parseConfig) para reescribirlo conservando sus claves. */
+export function parseConfigObject(text: string): Record<string, unknown> {
+  const dato: unknown = JSON.parse(text.replace(/^\uFEFF/, ""));
+  if (!esObjeto(dato)) throw new ConfigError("kairos.json debe ser un objeto JSON.");
+  return dato;
+}
+
+/**
+ * Reescribe kairos.json conservando todas las claves y su orden (§5.4 paso 6). Una clave nueva va al final
+ * (decisión 6); `null` en el parche quita la clave. 2 espacios y salto final, como serializeConfig.
+ */
+export function serializeConfigPreserving(
+  original: Record<string, unknown>,
+  patch: { server?: string | null; project_id?: string },
+): string {
+  const salida: Record<string, unknown> = { ...original };
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === undefined) continue;
+    if (v === null) delete salida[k];
+    else salida[k] = v;
+  }
+  return JSON.stringify(salida, null, 2) + "\n";
 }
 
 /** `JSON.stringify` con 2 espacios y salto final, en el orden version, tracks, detail. */

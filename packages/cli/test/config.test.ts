@@ -55,10 +55,18 @@ describe("parseConfig: casos válidos", () => {
     expect(parseConfig(conPistas(["docs/años/ROADMAP — ñandú.md"])).config.tracks).toEqual(["docs/años/ROADMAP — ñandú.md"]);
   });
 
-  it("C15: project_id y server se aceptan y se ignoran, sin notas", () => {
-    const r = parseConfig('{"version":1,"project_id":"p1","server":"https://x"}');
+  // C15 cambia en H1 (h1-api.md §5.2): project_id y server ahora se validan y forman parte de la configuración.
+  it("C15 (H1): project_id y server válidos se aceptan, sin notas, y quedan en la configuración", () => {
+    const r = parseConfig('{"version":1,"project_id":"p_abcdefghijklmnop","server":"https://x.example"}');
     expect(r.notes).toEqual([]);
-    expect(r.config).toEqual(DEFAULT_CONFIG);
+    expect(r.config).toEqual({ ...DEFAULT_CONFIG, project_id: "p_abcdefghijklmnop", server: "https://x.example" });
+  });
+
+  it("C15 (H1): el caso viejo «project_id: p1» ahora es error por project_id", () => {
+    const e = errorDeConfig('{"version":1,"project_id":"p1","server":"https://x"}');
+    expect(e.message).toContain(
+      "«project_id» en kairos.json no es válido: copia el id que muestra el tablero (p_ y 16 caracteres).",
+    );
   });
 
   it("C16: clave desconocida → válida con una nota", () => {
@@ -153,7 +161,8 @@ describe("parseConfig: errores", () => {
   );
 
   it("project_id contiene «id» pero no es secreto (excepción explícita)", () => {
-    expect(parseConfig('{"version":1,"project_id":"abc"}').notes).toEqual([]);
+    // H1 (§5.2): el valor tiene que cumplir ^p_[a-z2-7]{16}$; antes era «abc».
+    expect(parseConfig('{"version":1,"project_id":"p_abcdefghijklmnop"}').notes).toEqual([]);
   });
 
   it.each(["[]", "null", '"x"', "1"])("C17: %s no es un objeto", (texto) => {

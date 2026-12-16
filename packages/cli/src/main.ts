@@ -1,77 +1,47 @@
 // Orquesta los comandos. Recibe todo lo externo en `deps`; solo cli.ts conecta esto con `process`.
 import { lstat, rm, stat, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
-import type { Detail, Snapshot } from "@kairos-board/roadmap";
+import type { Detail } from "@kairos-board/roadmap";
 import { parseCommand, UsageError, type Command } from "./args.js";
-import { CONFIG_FILE, ConfigError, DEFAULT_CONFIG, MAX_TRACKS, normalizeTrackPath, parseConfig, serializeConfig, type KairosConfig } from "./config.js";
-import {
-  findConfigDir,
-  findRoot,
-  gitCommit,
-  hasGit,
-  readConfigBytes,
-  readTracks,
-  TrackReadError,
-  trackProblemMessage,
-  type GitRunner,
-  type TrackRead,
-} from "./io.js";
+import { CONFIG_FILE, DEFAULT_CONFIG, MAX_TRACKS, normalizeTrackPath, serializeConfig, type KairosConfig } from "./config.js";
+import { consola, type Consola } from "./consola.js";
+import { desfase, type Deps } from "./deps.js";
+import { runHook } from "./hook.js";
+import { findConfigDir, findRoot, hasGit } from "./io.js";
 import { checkSnapshot } from "./limits.js";
+import { runLink } from "./link.js";
+import { runPush } from "./push.js";
 import { renderInitReport, renderMismatch, renderProblems, renderSnapshotJson, renderStatus } from "./render.js";
 import { buildSnapshot, type TrackSource } from "./snapshot.js";
-import { sanitize, sanitizeLines } from "./text.js";
+import { avisar, errorDeLimites, leerConfig, leerPistas, prepareSnapshot } from "./snapshot-body.js";
+import { sanitize } from "./text.js";
 import { localDate } from "./time.js";
 import { roadmapTemplate, validateProjectName } from "./template.js";
 import { CLI_VERSION } from "./version.js";
 
-export interface Deps {
-  cwd: string;
-  now: () => Date;
-  stdout: (s: string) => void;
-  stderr: (s: string) => void;
-  git: GitRunner;
-  env: Record<string, string | undefined>;
-}
+export type { Deps, StdinLike } from "./deps.js";
 
-const LINEA_AYUDA = "Usa «kairos --help» para ver las opciones.";
-
-const AYUDA = `kairos: calcula el avance de tus ROADMAP.md y te muestra lo que se enviaría a tu tablero.
+const AYUDA = `kairos: calcula el avance de tus ROADMAP.md y lo envía a tu tablero.
 
 Uso:
   kairos init [--project <nombre>] [--detail summary|full] [--track <ruta>]...
       Crea ROADMAP.md (si falta) y kairos.json en la carpeta actual.
   kairos status [--dry-run] [--detail summary|full] [--today AAAA-MM-DD]
       Muestra el avance. Con --dry-run imprime el JSON exacto que se enviaría.
+  kairos link <project_id> [--server <url>]
+      Vincula esta carpeta con un proyecto del tablero. Pide el token sin mostrarlo.
+  kairos push [--dry-run] [--quiet] [--dir <ruta>]
+      Envía el avance al tablero. Con --dry-run muestra lo que se enviaría, sin enviarlo.
+  kairos hook install | uninstall
+      Agrega o quita el envío automático en el post-commit de git.
   kairos --help | -h
   kairos --version | -v
 
 Formato del ROADMAP: https://github.com/Czar272/kairos-board/blob/main/spec/roadmap-v1.md
 `;
 
-/** Salida de un paso: o sigue con un valor, o termina con un código (los mensajes ya se imprimieron). */
-type Paso<T> = { ok: true; value: T } | { ok: false; code: number };
-const salir = (code: number): { ok: false; code: number } => ({ ok: false, code });
-
-/**
- * Escritor de stderr: pone los prefijos (decisión 7) y sanea otra vez lo que se imprime (seguridad §4). Los valores
- * del usuario ya llegan saneados con `sanitize` (B1); `sanitizeLines` solo respeta los saltos que pone el CLI.
- */
-function consola(deps: Deps) {
-  const escribir = (s: string) => deps.stderr(sanitizeLines(s));
-  return {
-    error: (m: string) => escribir(`Error: ${m}\n`),
-    aviso: (m: string) => escribir(`Aviso: ${m}\n`),
-    crudo: escribir,
-    uso: (m: string) => escribir(`Error: ${m}\n${LINEA_AYUDA}\n`),
-  };
-}
-type Consola = ReturnType<typeof consola>;
-
-/** Desfase local en minutos al este de UTC. Sale de `now.getTimezoneOffset()` (decisión 5): la zona la fija TZ. */
-const desfase = (now: Date) => -now.getTimezoneOffset();
-
 export async function main(argv: string[], deps: Deps): Promise<number> {
-  const c = consola(deps);
+  const c = consola(deps.stderr);
   let cmd: Command;
   try {
     cmd = parseCommand(argv);
@@ -95,12 +65,19 @@ export async function main(argv: string[], deps: Deps): Promise<number> {
         return await runInit(cmd, deps);
       case "status":
         return await runStatus(cmd, deps);
+      case "push":
+        return await runPush(cmd, deps);
+      case "link":
+        return await runLink(cmd, deps);
+      case "hook":
+        return await runHook(cmd, deps);
     }
   } catch (e) {
     if (e instanceof UsageError) {
       c.uso(e.message);
       return 2;
     }
+    // Nunca se imprime un token: los mensajes de error inesperados se sanean y no llevan cabeceras ni cuerpos.
     const m = sanitize((e instanceof Error ? e.message : String(e)).replace(/\.$/, ""));
     c.crudo(`Error inesperado: ${m}.\n`);
     if (deps.env["KAIROS_DEBUG"] === "1" && e instanceof Error && e.stack) c.crudo(e.stack + "\n");
@@ -108,108 +85,31 @@ export async function main(argv: string[], deps: Deps): Promise<number> {
   }
 }
 
-// --- Piezas compartidas por init y status ---
-
-/**
- * Lee las pistas. Dos rutas al mismo archivo salen con 1 si vienen de kairos.json y con 2 (error de uso, con la
- * línea de ayuda) si vienen de --track (auditoría, ambigüedad 1).
- */
-async function leerPistas(
-  c: Consola,
-  root: string,
-  files: string[],
-  missing: (f: string) => string,
-  origen: "config" | "opcion",
-): Promise<Paso<TrackRead[]>> {
-  try {
-    return { ok: true, value: await readTracks(root, files) };
-  } catch (e) {
-    if (!(e instanceof TrackReadError)) throw e;
-    for (const p of e.problems) c.error(trackProblemMessage(p, missing));
-    if (origen === "opcion" && e.problems.some((p) => p.kind === "same")) {
-      c.crudo(`${LINEA_AYUDA}\n`);
-      return salir(2);
-    }
-    return salir(1);
-  }
-}
-
-/** Imprime los avisos del lector y las notas del CLI, en ese orden. */
-function avisar(c: Consola, snapshot: Snapshot, notes: string[]): void {
-  for (const w of snapshot.warnings) c.aviso(`${sanitize(w.file)}:${w.line}: ${sanitize(w.message)}`);
-  for (const n of notes) c.aviso(n);
-}
-
-function errorDeLimites(c: Consola, problems: ReturnType<typeof checkSnapshot>): void {
-  c.crudo(
-    "Error: el snapshot no cumple kairos.snapshot/v1 y no se generó:\n" +
-      renderProblems(problems) +
-      "Corrige el ROADMAP y vuelve a intentarlo.\n",
-  );
-}
-
 // --- kairos status ---
 
 export async function runStatus(cmd: Extract<Command, { kind: "status" }>, deps: Deps): Promise<number> {
-  const c = consola(deps);
+  const c = consola(deps.stderr);
   const { root, configPath } = await findRoot(deps.cwd);
 
-  let config: KairosConfig = DEFAULT_CONFIG;
-  if (configPath !== null) {
-    // Misma lectura segura que las pistas (R4). Se encontró con lstat: si falta, es un enlace roto.
-    const leido = await readConfigBytes(root);
-    if (!leido.ok) {
-      c.error(trackProblemMessage(leido.problem, (f) => `«${f}» es un enlace simbólico roto; corrígelo o bórralo.`));
-      return 1;
-    }
-    try {
-      const r = parseConfig(leido.bytes.toString("utf8"));
-      config = r.config;
-      for (const n of r.notes) c.aviso(n);
-    } catch (e) {
-      if (!(e instanceof ConfigError)) throw e;
-      c.error(e.message);
-      return 1;
-    }
-  }
-  const detail: Detail = cmd.detail ?? config.detail;
+  const config = await leerConfig(c, root, configPath);
+  if (!config.ok) return config.code;
 
-  const missing = (f: string) =>
-    configPath === null
-      ? `no se encontró ${sanitize(f)} en esta carpeta. Créalo con «kairos init» o lista tus pistas en kairos.json.`
-      : `no se encontró la pista «${sanitize(f)}» listada en kairos.json.`;
-  const pistas = await leerPistas(c, root, config.tracks, missing, "config");
-  if (!pistas.ok) return pistas.code;
-
-  const git = await gitCommit(root, pistas.value, deps.git);
-
-  const now = deps.now();
-  const r = buildSnapshot({
-    tracks: pistas.value,
-    rootName: basename(root),
-    detail,
-    now,
-    offsetMinutes: desfase(now),
+  const r = await prepareSnapshot(c, deps, root, configPath, config.value, {
+    ...(cmd.detail !== undefined ? { detail: cmd.detail } : {}),
     ...(cmd.today !== undefined ? { today: cmd.today } : {}),
-    ...(git.commit !== undefined ? { commit: git.commit } : {}),
   });
-  if (!r.ok) {
-    c.crudo(renderMismatch(r.error));
-    return 1;
-  }
-  avisar(c, r.snapshot, r.notes);
-  if (git.note !== undefined) c.aviso(git.note);
+  if (!r.ok) return r.code;
+  const { snapshot, problems } = r.value;
 
-  const problems = checkSnapshot(r.snapshot);
   if (cmd.dryRun) {
     if (problems.length > 0) {
       errorDeLimites(c, problems);
       return 1;
     }
-    deps.stdout(renderSnapshotJson(r.snapshot));
+    deps.stdout(renderSnapshotJson(snapshot));
     return 0;
   }
-  deps.stdout(renderStatus(r.snapshot));
+  deps.stdout(renderStatus(snapshot));
   if (problems.length > 0) c.crudo("Aviso: este snapshot no se podría enviar:\n" + renderProblems(problems));
   return 0;
 }
@@ -262,7 +162,7 @@ async function escribirNuevo(c: Consola, ruta: string, nombre: string, texto: st
 }
 
 export async function runInit(cmd: Extract<Command, { kind: "init" }>, deps: Deps): Promise<number> {
-  const c = consola(deps);
+  const c = consola(deps.stderr);
   const dir = resolve(deps.cwd);
   const nombreCarpeta = basename(dir);
   const now = deps.now();
