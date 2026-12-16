@@ -50,7 +50,7 @@ actualizado: 2026-12-10
 
 | Clave | Valor | Por defecto |
 |---|---|---|
-| `proyecto` | Nombre del proyecto. Varios archivos con el mismo `proyecto` son **pistas** de un mismo proyecto (sección 6). | Nombre de la carpeta |
+| `proyecto` | Nombre del proyecto. Varios archivos con el mismo `proyecto` son **pistas** de un mismo proyecto (sección 6). | Nombre de la carpeta raíz del proyecto (la que contiene la configuración del cliente; sin configuración, la carpeta donde se ejecuta el lector) |
 | `pista` | Nombre de la pista, si el proyecto tiene varias. | Ninguno |
 | `estado` | `activo`, `pausado` o `terminado`. | `activo` |
 | `alcance` | `borrador` o `definido`. | `borrador` |
