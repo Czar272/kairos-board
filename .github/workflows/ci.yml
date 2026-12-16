@@ -20,8 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # engines.node es ">=20": la versión mínima soportada y la LTS siguiente.
-        node: [20, 22]
+        # engines.node es ">=22.12" (Node 20 ya no tiene soporte y Vitest 5 lo exige): mínima y la LTS siguiente.
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v7
         with:
