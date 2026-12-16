@@ -32,10 +32,16 @@ Uso:
       Vincula esta carpeta con un proyecto del tablero. Pide el token sin mostrarlo.
   kairos push [--dry-run] [--quiet] [--dir <ruta>]
       Envía el avance al tablero. Con --dry-run muestra lo que se enviaría, sin enviarlo.
+      --dir busca el proyecto en una subcarpeta de la actual.
   kairos hook install | uninstall
       Agrega o quita el envío automático en el post-commit de git.
   kairos --help | -h
   kairos --version | -v
+
+Variables de entorno:
+  KAIROS_TOKEN      Token para push, en lugar del que guarda link (por ejemplo, un secreto de CI).
+  KAIROS_SERVER     Servidor para el que vale KAIROS_TOKEN, si no es el predeterminado.
+  KAIROS_SKIP_HOOK  Con 1, el hook de post-commit no envía nada.
 
 Formato del ROADMAP: https://github.com/Czar272/kairos-board/blob/main/spec/roadmap-v1.md
 `;
