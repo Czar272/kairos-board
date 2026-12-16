@@ -7,10 +7,16 @@
   "bin": { "kairos": "./dist/cli.js" },
   "files": ["dist", "LICENSE"],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "pnpm --filter @kairos-board/roadmap build && pnpm run build",
+    "test": "vitest run"
   },
   "dependencies": {
     "@kairos-board/roadmap": "workspace:*"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
   }
 }
