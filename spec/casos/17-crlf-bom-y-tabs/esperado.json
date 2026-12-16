@@ -1,0 +1,31 @@
+{
+  "_calculo": "El archivo empieza con BOM (EF BB BF) y usa CRLF. El BOM no es parte de la primera línea y «\\r\\n» es un fin de línea, así que el frontmatter se reconoce. «##\\tH0» abre hito (\\s+ acepta tabulación) y la casilla usa tabulaciones. H0: 1/3 = 33,3 → 33.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "defined",
+    "updated": "2027-03-10",
+    "goal": "Abrir la cooperativa.",
+    "percent": 33,
+    "weight_done": 1,
+    "weight_total": 3,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Estatutos", "percent": 33, "done": 1, "total": 2,
+        "weight_done": 1, "weight_total": 3, "complete": false,
+        "deadline": { "date": "2027-04-01", "firm": false, "status": "on_time" },
+        "tasks": [
+          { "text": "Redactar estatutos", "done": true, "weight": 1, "external": false },
+          { "text": "Registrar ante notario", "done": false, "weight": 2, "external": false }
+        ]
+      }
+    ],
+    "next": { "milestone": "H0 — Estatutos", "task": "Registrar ante notario", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": [{ "key": "Socios", "value": "12 familias" }]
+  },
+  "warnings": []
+}

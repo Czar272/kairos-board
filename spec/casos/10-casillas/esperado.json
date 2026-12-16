@@ -1,0 +1,36 @@
+{
+  "_calculo": "Casillas válidas: líneas 4 a 9, 16 y 17 (8). Las líneas 10 a 15 no cumplen la expresión. Hechas: 4, 5 y 8 (peso 3). Pesos: 1+1+2+1+1+2+1+1 = 10 → 3/10 = 30. La etiqueta de límite en una casilla es texto normal.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 30,
+    "weight_done": 3,
+    "weight_total": 10,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Taller ñandú", "percent": 30, "done": 3, "total": 8,
+        "weight_done": 3, "weight_total": 10, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Comprar llaves Allen", "done": true, "weight": 1, "external": false },
+          { "text": "Ordenar herramientas", "done": true, "weight": 1, "external": false },
+          { "text": "Revisar frenos", "done": false, "weight": 2, "external": false },
+          { "text": "Cambiar cadena con tabulación", "done": false, "weight": 1, "external": false },
+          { "text": "Ajustar cambios", "done": true, "weight": 1, "external": true },
+          { "text": "Pedir repuestos a Japón", "done": false, "weight": 2, "external": true },
+          { "text": "Etiqueta [límite 2027-01-01] en casilla es texto", "done": false, "weight": 1, "external": false },
+          { "text": "Café ☕ y acentos: árbol, pingüino", "done": false, "weight": 1, "external": false }
+        ]
+      }
+    ],
+    "next": { "milestone": "H0 — Taller ñandú", "task": "Revisar frenos", "waiting_on": [], "meanwhile": null },
+    "external_pending": ["Pedir repuestos a Japón"],
+    "radar": []
+  },
+  "warnings": []
+}

@@ -1,0 +1,61 @@
+{
+  "_calculo": "H0 completo, se salta. H1 es el siguiente hito y solo le quedan externas → sin tarea; esperando = sus pendientes. H2 solo tiene externas → se salta. H3 aporta «mientras tanto». Externas pendientes: todas las de los hitos, sin «Fuera del alcance». H1: 1/4 = 25. H3: 1/4 = 25. Pista: 4/11 = 36,4 → 36.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 36,
+    "weight_done": 4,
+    "weight_total": 11,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Requisitos", "percent": 100, "done": 2, "total": 2,
+        "weight_done": 2, "weight_total": 2, "complete": true, "deadline": null,
+        "tasks": [
+          { "text": "Entrevistar recepción", "done": true, "weight": 1, "external": false },
+          { "text": "Firmar contrato", "done": true, "weight": 1, "external": true }
+        ]
+      },
+      {
+        "id": "H1", "name": "H1 — Aprobaciones", "percent": 25, "done": 1, "total": 3,
+        "weight_done": 1, "weight_total": 4, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Redactar propuesta", "done": true, "weight": 1, "external": false },
+          { "text": "Visto bueno de dirección", "done": false, "weight": 1, "external": true },
+          { "text": "Revisión legal", "done": false, "weight": 2, "external": true }
+        ]
+      },
+      {
+        "id": "H2", "name": "H2 — Datos del cliente", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Recibir catálogo de servicios", "done": false, "weight": 1, "external": true }
+        ]
+      },
+      {
+        "id": "H3", "name": "H3 — Prototipo", "percent": 25, "done": 1, "total": 4,
+        "weight_done": 1, "weight_total": 4, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Bocetos", "done": true, "weight": 1, "external": false },
+          { "text": "Pantalla de agenda", "done": false, "weight": 1, "external": false },
+          { "text": "Credenciales del hosting", "done": false, "weight": 1, "external": true },
+          { "text": "Pantalla de pacientes", "done": false, "weight": 1, "external": false }
+        ]
+      }
+    ],
+    "next": {
+      "milestone": "H1 — Aprobaciones",
+      "task": null,
+      "waiting_on": ["Visto bueno de dirección", "Revisión legal"],
+      "meanwhile": { "milestone": "H3 — Prototipo", "task": "Pantalla de agenda" }
+    },
+    "external_pending": ["Visto bueno de dirección", "Revisión legal", "Recibir catálogo de servicios", "Credenciales del hosting"],
+    "radar": []
+  },
+  "warnings": []
+}

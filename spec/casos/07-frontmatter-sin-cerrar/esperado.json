@@ -1,0 +1,30 @@
+{
+  "_calculo": "No hay segundo «---»: el archivo no tiene frontmatter y todo es cuerpo. estado y alcance quedan por defecto, sin aviso. H0: 1/2 = 50.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": "Leer doce libros en un año.",
+    "percent": 50,
+    "weight_done": 1,
+    "weight_total": 2,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Lista", "percent": 50, "done": 1, "total": 2,
+        "weight_done": 1, "weight_total": 2, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Elegir libros", "done": true, "weight": 1, "external": false },
+          { "text": "Reservar sala", "done": false, "weight": 1, "external": false }
+        ]
+      }
+    ],
+    "next": { "milestone": "H0 — Lista", "task": "Reservar sala", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": []
+}

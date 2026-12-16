@@ -1,0 +1,69 @@
+{
+  "_calculo": "Hoy 2027-03-15. Pista a: H0 1/4 = 25, vencido (02-28 < hoy, incompleto); H1 con 2027-02-30 → sin fecha y aviso en la línea 13; pista 1/5 = 20. Pista b: 3/3 = 100, sin siguiente hito. Proyecto: (1 + 3) / (5 + 3) = 50; alcance borrador porque b no está definida.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "project": {
+    "name": "Festival de cine: edición 2027",
+    "scope": "draft",
+    "percent": 50,
+    "weight_done": 4,
+    "weight_total": 8
+  },
+  "tracks": [
+    {
+      "name": "Programación",
+      "file": "pistas/a.md",
+      "status": "active",
+      "scope": "defined",
+      "updated": null,
+      "goal": null,
+      "percent": 20,
+      "weight_done": 1,
+      "weight_total": 5,
+      "milestones": [
+        {
+          "id": "H0", "name": "H0 — Convocatoria", "percent": 25, "done": 1, "total": 2,
+          "weight_done": 1, "weight_total": 4, "complete": false,
+          "deadline": { "date": "2027-02-28", "firm": false, "status": "overdue" },
+          "tasks": [
+            { "text": "Publicar bases", "done": true, "weight": 1, "external": false },
+            { "text": "Seleccionar cortos", "done": false, "weight": 3, "external": false }
+          ]
+        },
+        {
+          "id": "H1", "name": "H1 — Jurado", "percent": 0, "done": 0, "total": 1,
+          "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+          "tasks": [{ "text": "Invitar jurado", "done": false, "weight": 1, "external": false }]
+        }
+      ],
+      "next": { "milestone": "H0 — Convocatoria", "task": "Seleccionar cortos", "waiting_on": [], "meanwhile": null },
+      "external_pending": [],
+      "radar": []
+    },
+    {
+      "name": "Sede",
+      "file": "pistas/b.md",
+      "status": "done",
+      "scope": "draft",
+      "updated": null,
+      "goal": null,
+      "percent": 100,
+      "weight_done": 3,
+      "weight_total": 3,
+      "milestones": [
+        {
+          "id": "H0", "name": "H0 — Sala", "percent": 100, "done": 2, "total": 2,
+          "weight_done": 3, "weight_total": 3, "complete": true, "deadline": null,
+          "tasks": [
+            { "text": "Rentar sala", "done": true, "weight": 2.5, "external": false },
+            { "text": "Contratar proyector", "done": true, "weight": 0.5, "external": true }
+          ]
+        }
+      ],
+      "next": { "milestone": null, "task": null, "waiting_on": [], "meanwhile": null },
+      "external_pending": [],
+      "radar": []
+    }
+  ],
+  "warnings": [{ "file": "pistas/a.md", "line": 13 }]
+}

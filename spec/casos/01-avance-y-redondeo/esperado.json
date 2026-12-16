@@ -1,0 +1,50 @@
+{
+  "_calculo": "H0: 1/8 = 12,5 → 12 (al par). H1: 5/8 = 62,5 → 62 (al par). Pista: 6/16 = 37,5 → 38 (al par). Sin frontmatter: valores por defecto.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 38,
+    "weight_done": 6,
+    "weight_total": 16,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Riego", "percent": 12, "done": 1, "total": 8,
+        "weight_done": 1, "weight_total": 8, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Comprar mangueras", "done": true, "weight": 1, "external": false },
+          { "text": "Instalar goteo", "done": false, "weight": 1, "external": false },
+          { "text": "Probar presión", "done": false, "weight": 1, "external": false },
+          { "text": "Programar temporizador", "done": false, "weight": 1, "external": false },
+          { "text": "Revisar fugas", "done": false, "weight": 1, "external": false },
+          { "text": "Medir consumo", "done": false, "weight": 1, "external": false },
+          { "text": "Ajustar horarios", "done": false, "weight": 1, "external": false },
+          { "text": "Documentar riego", "done": false, "weight": 1, "external": false }
+        ]
+      },
+      {
+        "id": "H1", "name": "H1 — Siembra", "percent": 62, "done": 5, "total": 8,
+        "weight_done": 5, "weight_total": 8, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Preparar tierra", "done": true, "weight": 1, "external": false },
+          { "text": "Comprar semillas", "done": true, "weight": 1, "external": false },
+          { "text": "Sembrar tomates", "done": true, "weight": 1, "external": false },
+          { "text": "Sembrar lechugas", "done": false, "weight": 1, "external": false },
+          { "text": "Sembrar zanahorias", "done": true, "weight": 1, "external": false },
+          { "text": "Poner tutores", "done": true, "weight": 1, "external": false },
+          { "text": "Abonar", "done": false, "weight": 1, "external": false },
+          { "text": "Cosechar", "done": false, "weight": 1, "external": false }
+        ]
+      }
+    ],
+    "next": { "milestone": "H0 — Riego", "task": "Instalar goteo", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": []
+}

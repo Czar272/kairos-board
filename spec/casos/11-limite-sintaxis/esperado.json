@@ -1,0 +1,67 @@
+{
+  "_calculo": "Hoy 2027-03-15. 2028-02-29 y 2000-02-29 existen; 2027-02-29, 2027-13-01 y 2100-02-29 no (aviso, sin fecha). H4: vale la primera etiqueta (aviso). H5: la primera es inválida → sin fecha aunque la segunda sea válida (aviso). Los nombres quitan todas las etiquetas y reducen espacios. Ningún hito anterior vencido → a tiempo; H7 completo → cumplido. Pista: 1/8 = 12,5 → 12 (al par).",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 12,
+    "weight_done": 1,
+    "weight_total": 8,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Bisiesto", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2028-02-29", "firm": false, "status": "on_time" },
+        "tasks": [{ "text": "Tarea H0", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H1", "name": "H1 — No bisiesto", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+        "tasks": [{ "text": "Tarea H1", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H2", "name": "H2 — Sin tilde", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-04-01", "firm": true, "status": "on_time" },
+        "tasks": [{ "text": "Tarea H2", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H3", "name": "H3 — Mayúsculas", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-05-01", "firm": true, "status": "on_time" },
+        "tasks": [{ "text": "Tarea H3", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H4", "name": "H4 — Repetida", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-06-01", "firm": false, "status": "on_time" },
+        "tasks": [{ "text": "Tarea H4", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H5", "name": "H5 — Primera inválida", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+        "tasks": [{ "text": "Tarea H5", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H6", "name": "H6 — Siglo no bisiesto", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+        "tasks": [{ "text": "Tarea H6", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H7", "name": "H7 — Siglo bisiesto", "percent": 100, "done": 1, "total": 1,
+        "weight_done": 1, "weight_total": 1, "complete": true,
+        "deadline": { "date": "2000-02-29", "firm": false, "status": "met" },
+        "tasks": [{ "text": "Tarea H7", "done": true, "weight": 1, "external": false }]
+      }
+    ],
+    "next": { "milestone": "H0 — Bisiesto", "task": "Tarea H0", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": [{ "line": 6 }, { "line": 15 }, { "line": 18 }, { "line": 21 }]
+}

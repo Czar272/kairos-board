@@ -1,0 +1,30 @@
+{
+  "_calculo": "Valor tras el primer «:» y sin comentario «#». Claves desconocidas y líneas sin «:» se ignoran sin aviso. H0: 1/2 = 50.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": "Transmisor",
+    "file": "ROADMAP.md",
+    "status": "paused",
+    "scope": "defined",
+    "updated": "2027-03-01",
+    "goal": null,
+    "percent": 50,
+    "weight_done": 1,
+    "weight_total": 2,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Antena", "percent": 50, "done": 1, "total": 2,
+        "weight_done": 1, "weight_total": 2, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Elegir frecuencia", "done": true, "weight": 1, "external": false },
+          { "text": "Montar mástil", "done": false, "weight": 1, "external": false }
+        ]
+      }
+    ],
+    "next": { "milestone": "H0 — Antena", "task": "Montar mástil", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": []
+}

@@ -1,0 +1,55 @@
+{
+  "_calculo": "Hoy 2027-03-15. H0 completo → cumplido. H1 incompleto y 03-01 < hoy → vencido. H2 vence hoy (no está vencido) pero H1 está vencido → en riesgo. H3 → en riesgo (cascada). H4 completo → cumplido aunque la fecha ya pasó. Pista: 3/6 = 50.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 50,
+    "weight_done": 3,
+    "weight_total": 6,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Sede", "percent": 100, "done": 1, "total": 1,
+        "weight_done": 1, "weight_total": 1, "complete": true,
+        "deadline": { "date": "2027-01-15", "firm": false, "status": "met" },
+        "tasks": [{ "text": "Reservar auditorio", "done": true, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H1", "name": "H1 — Ponentes", "percent": 50, "done": 1, "total": 2,
+        "weight_done": 1, "weight_total": 2, "complete": false,
+        "deadline": { "date": "2027-03-01", "firm": false, "status": "overdue" },
+        "tasks": [
+          { "text": "Invitar ponentes", "done": true, "weight": 1, "external": false },
+          { "text": "Confirmar ponentes", "done": false, "weight": 1, "external": false }
+        ]
+      },
+      {
+        "id": "H2", "name": "H2 — Programa", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-03-15", "firm": false, "status": "at_risk" },
+        "tasks": [{ "text": "Publicar programa", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H3", "name": "H3 — Difusión", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-04-30", "firm": true, "status": "at_risk" },
+        "tasks": [{ "text": "Lanzar redes", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H4", "name": "H4 — Cierre", "percent": 100, "done": 1, "total": 1,
+        "weight_done": 1, "weight_total": 1, "complete": true,
+        "deadline": { "date": "2027-02-01", "firm": false, "status": "met" },
+        "tasks": [{ "text": "Hacer cierre anticipado", "done": true, "weight": 1, "external": false }]
+      }
+    ],
+    "next": { "milestone": "H1 — Ponentes", "task": "Confirmar ponentes", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": []
+}

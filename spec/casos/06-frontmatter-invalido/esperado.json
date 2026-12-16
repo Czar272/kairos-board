@@ -1,0 +1,29 @@
+{
+  "_calculo": "Estado, alcance y fecha fuera de la tabla → valores por defecto y un aviso por cada uno, en la línea de su clave (2, 3 y 4). 2027-02-30 no existe. H0: 0/1 = 0.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 0,
+    "weight_done": 0,
+    "weight_total": 1,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Horno", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Encender horno", "done": false, "weight": 1, "external": false }
+        ]
+      }
+    ],
+    "next": { "milestone": "H0 — Horno", "task": "Encender horno", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": [{ "line": 2 }, { "line": 3 }, { "line": 4 }]
+}

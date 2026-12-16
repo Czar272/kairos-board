@@ -1,0 +1,53 @@
+{
+  "_calculo": "No cuentan: casillas antes de la primera «##», bajo «Introducción», «H1x» (sin límite de palabra tras el número), «Hito 2», «h3» y «Fuera del alcance». «###», «#» y «##H9» (sin espacio) no cambian la sección: esas casillas siguen en H0. H0: 1/4 = 25. Pista: 2/7 = 28,6 → 29.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 29,
+    "weight_done": 2,
+    "weight_total": 7,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Inscripción", "percent": 25, "done": 1, "total": 4,
+        "weight_done": 1, "weight_total": 4, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Abrir formulario", "done": true, "weight": 1, "external": false },
+          { "text": "Pegar carteles", "done": false, "weight": 1, "external": false },
+          { "text": "Avisar a escuelas", "done": false, "weight": 1, "external": false },
+          { "text": "Sigue en H0", "done": false, "weight": 1, "external": false }
+        ]
+      },
+      {
+        "id": "H12", "name": "H12 Montaje", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Armar mesas", "done": false, "weight": 1, "external": false }
+        ]
+      },
+      {
+        "id": "H7", "name": "H7", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Hito sin nombre extra", "done": false, "weight": 1, "external": false }
+        ]
+      },
+      {
+        "id": "H3", "name": "H3:Premiación", "percent": 100, "done": 1, "total": 1,
+        "weight_done": 1, "weight_total": 1, "complete": true, "deadline": null,
+        "tasks": [
+          { "text": "Comprar medallas", "done": true, "weight": 1, "external": false }
+        ]
+      }
+    ],
+    "next": { "milestone": "H0 — Inscripción", "task": "Pegar carteles", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": []
+}

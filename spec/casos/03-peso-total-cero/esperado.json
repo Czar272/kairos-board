@@ -1,0 +1,35 @@
+{
+  "_calculo": "H0 no tiene casillas: completo, porcentaje nulo. H1: todo hecho pero con peso 0 → peso_total 0 → porcentaje nulo. Pista: peso_total 0 → nulo. Todo completo: no hay siguiente hito. Las casillas de «Fuera del alcance» no cuentan, tampoco como externas.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "done",
+    "scope": "defined",
+    "updated": null,
+    "goal": null,
+    "percent": null,
+    "weight_done": 0,
+    "weight_total": 0,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Local", "percent": null, "done": 0, "total": 0,
+        "weight_done": 0, "weight_total": 0, "complete": true, "deadline": null,
+        "tasks": []
+      },
+      {
+        "id": "H1", "name": "H1 — Estanterías", "percent": null, "done": 2, "total": 2,
+        "weight_done": 0, "weight_total": 0, "complete": true, "deadline": null,
+        "tasks": [
+          { "text": "Medir paredes", "done": true, "weight": 0, "external": false },
+          { "text": "Pedir permiso al casero", "done": true, "weight": 0, "external": true }
+        ]
+      }
+    ],
+    "next": { "milestone": null, "task": null, "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": []
+}

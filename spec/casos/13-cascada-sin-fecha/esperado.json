@@ -1,0 +1,68 @@
+{
+  "_calculo": "Hoy 2027-03-15. H0 cumplido con fecha pasada: no propaga. H1 vence hoy y nada anterior está vencido → a tiempo. H2 03-10 < hoy → vencido. H3 y H4 sin fecha: no cortan la cascada. H5 → en riesgo. H6 completo → cumplido. H7 → en riesgo (H2 sigue vencido). Pista: 3/8 = 37,5 → 38 (al par).",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 38,
+    "weight_done": 3,
+    "weight_total": 8,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Anteproyecto", "percent": 100, "done": 1, "total": 1,
+        "weight_done": 1, "weight_total": 1, "complete": true,
+        "deadline": { "date": "2027-01-10", "firm": false, "status": "met" },
+        "tasks": [{ "text": "Aprobar anteproyecto", "done": true, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H1", "name": "H1 — Protocolo", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-03-15", "firm": false, "status": "on_time" },
+        "tasks": [{ "text": "Entregar protocolo", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H2", "name": "H2 — Marco teórico", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-03-10", "firm": false, "status": "overdue" },
+        "tasks": [{ "text": "Revisar literatura", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H3", "name": "H3 — Trabajo de campo", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+        "tasks": [{ "text": "Hacer entrevistas", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H4", "name": "H4 — Análisis", "percent": 100, "done": 1, "total": 1,
+        "weight_done": 1, "weight_total": 1, "complete": true, "deadline": null,
+        "tasks": [{ "text": "Elegir software", "done": true, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H5", "name": "H5 — Redacción", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-06-30", "firm": false, "status": "at_risk" },
+        "tasks": [{ "text": "Escribir capítulos", "done": false, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H6", "name": "H6 — Defensa", "percent": 100, "done": 1, "total": 1,
+        "weight_done": 1, "weight_total": 1, "complete": true,
+        "deadline": { "date": "2027-09-01", "firm": true, "status": "met" },
+        "tasks": [{ "text": "Agendar defensa", "done": true, "weight": 1, "external": false }]
+      },
+      {
+        "id": "H7", "name": "H7 — Titulación", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-12-01", "firm": false, "status": "at_risk" },
+        "tasks": [{ "text": "Tramitar título", "done": false, "weight": 1, "external": false }]
+      }
+    ],
+    "next": { "milestone": "H1 — Protocolo", "task": "Entregar protocolo", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": []
+}

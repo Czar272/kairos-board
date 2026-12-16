@@ -1,0 +1,2 @@
+# Conservar los bytes tal cual (finales de línea CRLF y BOM del caso 17).
+* -text

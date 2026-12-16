@@ -1,0 +1,21 @@
+{
+  "_calculo": "Archivo de 0 bytes: sin frontmatter, sin meta, sin hitos. peso_total 0 → porcentaje nulo.",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": null,
+    "weight_done": 0,
+    "weight_total": 0,
+    "milestones": [],
+    "next": { "milestone": null, "task": null, "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": []
+}
