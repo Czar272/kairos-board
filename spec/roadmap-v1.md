@@ -56,7 +56,7 @@ actualizado: 2026-12-10
 | `alcance` | `borrador` o `definido`. | `borrador` |
 | `actualizado` | Fecha `AAAA-MM-DD` de la última revisión del archivo. | Ninguno |
 
-Las claves desconocidas se ignoran.
+Las claves desconocidas se ignoran. Si `estado` o `alcance` tienen un valor fuera de la tabla, o `actualizado` no es una fecha válida, se usa el valor por defecto y el lector **debe** emitir un aviso.
 
 ### 2.2 Meta
 
@@ -102,7 +102,8 @@ Un hito puede llevar una fecha límite en su encabezado:
 - Sintaxis: `[límite AAAA-MM-DD]` o `[límite AAAA-MM-DD firme]`. Se acepta `limite` sin tilde y no se distingue mayúsculas.
 - La fecha debe ser válida en el calendario. Si no lo es, la etiqueta se ignora y el lector **debe** emitir un aviso.
 - Si hay más de una etiqueta, vale la primera y el lector **debe** emitir un aviso.
-- **Nombre del hito:** el encabezado sin la etiqueta de límite, con los espacios seguidos reducidos a uno y sin espacios a los lados.
+- **Nombre del hito:** el encabezado sin ninguna etiqueta de límite (válida, inválida o repetida), con los espacios seguidos reducidos a uno y sin espacios a los lados.
+- Solo cuenta la primera etiqueta: si su fecha no es válida, el hito queda sin fecha límite aunque haya otra etiqueta después.
 - `firme` marca una fecha externa que no se mueve (entrega a un cliente, defensa, convocatoria). No cambia ningún cálculo de esta especificación; las herramientas la usan para resaltar el hito y nunca proponen correrla.
 - La etiqueta solo se interpreta en el encabezado de un hito. En casillas u otras líneas es texto normal.
 
