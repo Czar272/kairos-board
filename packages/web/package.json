@@ -4,5 +4,8 @@
   "private": true,
   "description": "Web de Kairos Board (Vite + React, PWA). Se implementa en H1.",
   "license": "AGPL-3.0-only",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@kairos-board/api": "workspace:*"
+  }
 }

@@ -12,16 +12,21 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Sin telemetría de wrangler en CI.
+  WRANGLER_SEND_METRICS: "false"
+
 jobs:
   verificar:
     name: Node ${{ matrix.node }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # engines.node es ">=22.12" (Node 20 ya no tiene soporte y Vitest 5 lo exige): mínima y la LTS siguiente.
-        node: [22, 24]
+        # Piso real: packages/api exige Node >=22.19 (wrangler 4.175), por encima del >=22.12 de la raíz.
+        # «22.19» prueba ese mínimo (último parche de 22.19) y 24 es la LTS siguiente.
+        node: ["22.19", "24"]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,14 +43,28 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
+      # workerd necesita su binario de plataforma (permitido en onlyBuiltDependencies de pnpm-workspace.yaml).
+      # Si falta, falla aquí con un mensaje claro en vez de en medio de las pruebas de la API.
+      - name: Comprobar binario de workerd
+        run: pnpm --filter @kairos-board/api exec workerd --version
+
       - name: Build
         run: pnpm build
 
       - name: Typecheck
         run: pnpm typecheck
 
+      # Incluye las pruebas de la API: proyecto «workers» (workerd + D1 local) y proyecto «node».
       - name: Pruebas
         run: pnpm test
+
+      - name: Validador generado de la API al día con el schema
+        run: pnpm --filter @kairos-board/api check:schema
+
+      # E1: API con wrangler y D1 local, más el CLI real. Unos 30 s.
+      - name: Prueba E2E de la API (E1)
+        timeout-minutes: 5
+        run: pnpm --filter @kairos-board/api test:e2e
 
       - name: Validar spec contra el schema
         run: pnpm validate:spec

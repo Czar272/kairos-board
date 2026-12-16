@@ -1,0 +1,23 @@
+// Worker de desarrollo y pruebas de la API (diseño h1-api.md §1.1 y §7). Producción usa Pages Functions.
+// Sin datos reales: database_id es de relleno y ALLOWED_GITHUB_IDS queda vacío (H1-7: el valor real va en Pages).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kairos-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kairos",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "APP_ORIGIN": "http://localhost:8787",
+    "ENVIRONMENT": "dev",
+    "GITHUB_CLIENT_ID": "cliente-de-desarrollo",
+    "ALLOWED_GITHUB_IDS": ""
+  }
+}
