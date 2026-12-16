@@ -43,11 +43,6 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
-      # workerd necesita su binario de plataforma (permitido en onlyBuiltDependencies de pnpm-workspace.yaml).
-      # Si falta, falla aquí con un mensaje claro en vez de en medio de las pruebas de la API.
-      - name: Comprobar binario de workerd
-        run: pnpm --filter @kairos-board/api exec workerd --version
-
       - name: Build
         run: pnpm build
 
