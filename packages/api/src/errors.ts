@@ -1,29 +1,8 @@
 // Respuestas JSON y formato de error (diseño h1-api.md §4.1).
-export type ErrorCode =
-  | "invalid_json"
-  | "invalid_encoding"
-  | "invalid_body"
-  | "invalid_name"
-  | "invalid_snapshot"
-  | "unsupported_schema"
-  | "unsupported_media_type"
-  | "unsupported_encoding"
-  | "payload_too_large"
-  | "unauthorized"
-  | "no_session"
-  | "bad_origin"
-  | "project_mismatch"
-  | "not_found"
-  | "method_not_allowed"
-  | "duplicate_name"
-  | "project_limit"
-  | "rate_limited"
-  | "internal";
+import type { ErrorCode, ErrorDetail } from "./contract.js";
 
-export interface ErrorDetail {
-  path: string;
-  message: string;
-}
+// Los tipos viven en contract.ts (sin imports de Workers) para que la web los comparta.
+export type { ErrorCode, ErrorDetail } from "./contract.js";
 
 export const JSON_CONTENT_TYPE = "application/json; charset=utf-8";
 

@@ -3,6 +3,7 @@ import { checkOrigin, sessionHashFromRequest } from "../auth.js";
 import { clearCookie, oauthCookieName, parseCookies, sessionCookieName, setCookie } from "../cookies.js";
 import { base64url, base64urlDecode, sha256Hex, timingSafeEqual } from "../crypto.js";
 import { createSession, deleteSession, upsertUser } from "../db.js";
+import type { LoginErrorCode } from "../contract.js";
 import { errorResponse, notFound } from "../errors.js";
 import { SECRET_RE, newSecret } from "../ids.js";
 import { OAUTH_TTL_SECONDS, SESSION_TTL_SECONDS } from "../limits.js";
@@ -28,8 +29,6 @@ export async function login(ctx: Ctx): Promise<Response> {
   return new Response(null, { status: 302, headers });
 }
 
-type LoginError = "github_denied" | "state_mismatch" | "github_error" | "not_invited";
-
 function decodeNext(parte: string): string {
   const bytes = base64urlDecode(parte);
   if (!bytes) return "/";
@@ -49,7 +48,7 @@ export async function callback(ctx: Ctx): Promise<Response> {
     headers.set("Location", destino);
     return new Response(null, { status: 302, headers });
   };
-  const fallo = (e: LoginError) => ir(`/?login_error=${e}`);
+  const fallo = (e: LoginErrorCode) => ir(`/?login_error=${e}`);
 
   const q = url.searchParams;
   if (q.has("error")) return fallo(q.get("error") === "access_denied" ? "github_denied" : "github_error");
