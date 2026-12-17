@@ -1,0 +1,6 @@
+/* Todo el movimiento de la app, solo si el sistema no pide reducirlo (W21). */
+@media (prefers-reduced-motion: no-preference) {
+  .sk { animation: kairos-latido 1.6s ease-in-out infinite; }
+  @keyframes kairos-latido { 50% { opacity: .55; } }
+  .btn, .btn-2, .cmd button { transition: border-color .15s ease; }
+}

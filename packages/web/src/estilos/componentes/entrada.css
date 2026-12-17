@@ -1,0 +1,16 @@
+/* Entrada y hoja de beta cerrada. */
+.login { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 34rem); align-content: center; justify-content: center; padding: var(--sp-7) clamp(1rem, 4vw, 3rem); }
+.login .sheet h1 { margin: 0; font: 400 var(--fs-xl)/1.05 var(--font-display); letter-spacing: -.01em; }
+.login .sheet.beta h1 { font-size: var(--fs-l); font-weight: 700; margin-top: var(--sp-2); }
+.login .brand { margin: 0; }
+.login .lede { margin: var(--sp-3) 0 var(--sp-5); font-size: var(--fs-l); line-height: 1.4; color: var(--ink-2); font-style: italic; }
+.login .sheet > p { line-height: 1.55; }
+.login .sheet > .btn-2 { margin-left: var(--sp-3); }
+.login .hechos { list-style: none; margin: var(--sp-5) 0 0; padding: var(--sp-4) 0 0; border-top: 1px dotted var(--rule); display: grid; gap: var(--sp-2); font-size: var(--fs-s); line-height: 1.5; }
+.login .ejemplo { margin: var(--sp-5) 0 0; display: grid; gap: var(--sp-2); }
+.login .ejemplo .ftask { grid-template-columns: minmax(0, 1fr); }
+.login .ejemplo figcaption { font-size: var(--fs-xs); font-style: italic; }
+@media (max-width: 40rem) {
+  .login { padding: var(--sp-5) var(--sp-3); }
+  .login .sheet > .btn-2 { margin: var(--sp-3) 0 0; }
+}

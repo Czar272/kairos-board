@@ -1,0 +1,368 @@
+// Todas las cadenas de la interfaz (DW20). Tono: nota para uno mismo, sin «!» ni frases de deuda (W23).
+// Los textos del ROADMAP y del radar son datos no confiables: aquí solo se interpolan como texto plano.
+import type { ApiError } from "./api/cliente";
+import { enDias, fechaLarga, haceDias, plural, unirLista } from "./logica/formato";
+import type { Resumen } from "./logica/resumen";
+import type { DatoViejo, Motivo } from "./logica/urgencia";
+
+const NOTA_BORRADO =
+  "Se borraron los datos guardados en este dispositivo. La sesión se cerrará del todo cuando vuelvas a pulsar «Salir» con conexión.";
+
+// ---------- Entrada (ux-tablero.md §12.1; decisiones del orquestador, punto 1) ----------
+export const ENTRADA = {
+  titulo: "Kairos",
+  lema: "En qué proyecto conviene trabajar ahora para llegar a cada fecha.",
+  boton: "Entrar con GitHub",
+  // Solo en desarrollo: en producción la cadena no llega al bundle.
+  demo: import.meta.env.DEV ? "Entrar con la cuenta de demo (desarrollo)" : "",
+  hechos: [
+    "Kairos solo recibe tu login público de GitHub. No pide acceso a tus repositorios ni a tu correo.",
+    "Tu código nunca sale de tu máquina: el CLI envía solo el resumen de tu ROADMAP.",
+    "Beta cerrada: por ahora solo entran cuentas invitadas.",
+  ],
+  ejemplo: {
+    tarea: "Escribir el capítulo de resultados",
+    proyecto: "Proyecto de ejemplo",
+    donde: " · pista Tesis · H2",
+    pie: "Así se ve «Para hoy»: una tarea, su proyecto y su fecha.",
+  },
+  vencida: ["Tu sesión terminó.", "Vuelve a entrar para ver tu tablero. Las sesiones duran 30 días."],
+  salio: ["Saliste de Kairos.", "Se borraron de este dispositivo los datos del tablero. Tus preferencias se quedan."],
+  /** Tras «Borrar los datos de este dispositivo» sin red: la cookie puede seguir viva (B4). Un solo párrafo. */
+  borrado: [NOTA_BORRADO] as const,
+} as const;
+
+export const BETA = {
+  titulo: "Kairos está en beta cerrada",
+  texto: "Entraste con GitHub, pero esa cuenta todavía no tiene acceso. No se guardó ningún dato de ella.",
+  otraCuenta: "Si te invitaron con otra cuenta de GitHub, sal de github.com, entra con la cuenta invitada y vuelve a intentarlo aquí.",
+  boton: "Volver a intentar con GitHub",
+  pie: "Cuando se abra a más personas, esta misma dirección te dejará entrar.",
+} as const;
+
+/** Título y detalle de cada error de ?login_error=. */
+export const LOGIN_ERRORES: Readonly<Record<string, readonly [string, string]>> = {
+  github_denied: ["Cancelaste la entrada en GitHub.", "No pasa nada: cuando quieras, vuelve a pulsar «Entrar con GitHub»."],
+  state_mismatch: ["La entrada caducó o se abrió en otra pestaña.", "Vuelve a pulsar «Entrar con GitHub» desde esta misma pestaña."],
+  github_error: ["GitHub no respondió como esperábamos.", "Espera un momento y vuelve a intentarlo."],
+  not_invited: [BETA.titulo + ".", BETA.texto],
+};
+const LOGIN_GENERICO = ["No se pudo completar la entrada.", "Vuelve a intentarlo. Si se repite, espera unos minutos."] as const;
+
+/** Partes del aviso de error de login. Nunca devuelve ni contiene el valor crudo. */
+export function loginErrorPartes(raw: string | null): readonly [string, string] | null {
+  if (raw === null) return null;
+  return Object.hasOwn(LOGIN_ERRORES, raw) ? LOGIN_ERRORES[raw]! : LOGIN_GENERICO;
+}
+
+export function loginErrorTexto(raw: string | null): string | null {
+  const p = loginErrorPartes(raw);
+  return p === null ? null : `${p[0]} ${p[1]}`;
+}
+
+// ---------- Cabecera, carga y errores ----------
+export const APP = {
+  marca: "Kairos",
+  actualizar: "Actualizar",
+  actualizando: "Actualizando…",
+  actualizado: "Tablero actualizado.",
+  configurar: "Configurar",
+  cargando: "Cargando tus proyectos…",
+  reintentar: "Reintentar",
+  sinConexion: "Sin conexión",
+  datosCargados: (cuando: string) => ` · datos cargados el ${cuando}`,
+  noActualizo: "No se pudo actualizar.",
+  cargadoHoy: (hora: string) => ` Lo que ves se cargó hoy a las ${hora}.`,
+  cerrarAviso: "Cerrar el aviso",
+  pie: "El porcentaje sale de las casillas de tu ROADMAP. Lo marcado como «estimación» nunca cambia el porcentaje ni el estado.",
+  pieVacio: "El servidor solo recibe el resumen de tu ROADMAP, nunca tu código.",
+} as const;
+
+/** Texto de un error de la API (h1-web.md §3.1). 401 no tiene texto: la entrada lo explica. */
+export function textoErrorApi(e: ApiError): string {
+  switch (e?.kind) {
+    case "network":
+    case "timeout":
+      return "No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo.";
+    case "bad_response":
+      return "El servidor respondió algo inesperado. Vuelve a intentarlo.";
+    case "abortado":
+      return "";
+    case "http":
+      if (e.status === 401) return "";
+      if (e.status === 403 && e.code === "bad_origin") return "La petición no salió del tablero. Recarga la página y vuelve a intentarlo.";
+      if (e.status === 404) return "Ese proyecto ya no existe. El tablero se actualizó.";
+      if (e.status === 429) {
+        return e.retryAfterSeconds === null
+          ? "Hay demasiadas peticiones seguidas. Vuelve a intentar en unos minutos."
+          : `Hay demasiadas peticiones seguidas. Vuelve a intentar en ${Math.max(1, Math.ceil(e.retryAfterSeconds / 60))} min.`;
+      }
+      return "El servidor tuvo un problema. Vuelve a intentarlo en un momento.";
+    default:
+      return "El servidor tuvo un problema. Vuelve a intentarlo en un momento.";
+  }
+}
+
+// ---------- Tablero ----------
+export const TABLERO = {
+  paraHoy: "Para hoy",
+  siTeQueda: "Si te queda tiempo",
+  tusProyectos: "Tus proyectos",
+  tusProyectosSub: "En el orden en que conviene trabajarlos.",
+  enPausa: "En pausa o terminados",
+  primerosPasos: "Primeros pasos",
+  vacio: "Todavía no hay proyectos. Conectar el primero toma unos 5 minutos.",
+  sinEnvios: "Tu proyecto ya existe. Falta el primer envío.",
+  sinEnviosVarios: "Tus proyectos ya existen. Falta el primer envío.",
+  esperandoEnvio: "Cuando llegue el primer envío, aquí verás la tarea que conviene hacer primero.",
+  todoEnPausa: "Todos tus proyectos están en pausa o terminados: no hay tareas pendientes con fecha.",
+  esperando: "Esperando: ",
+  mientrasTanto: "mientras tanto, ",
+  esperandoTerceros: "esperando a terceros",
+  sinTarea: "sin tarea pendiente",
+  pista: (nombre: string) => `pista ${nombre}`,
+  datosDe: (edad: number) => `datos de ${haceDias(edad)}`,
+  espera: (que: string) => `; espera ${que}`,
+} as const;
+
+export const TARJETA = {
+  sigue: "Sigue",
+  alVolver: "Al volver",
+  esperando: "Esperando",
+  mientrasTanto: "Mientras tanto",
+  todoHecho: "todo hecho",
+  proximaFecha: "Próxima fecha",
+  peso: (hecho: string, total: string) => `${hecho} de ${total} de peso`,
+  estimacion: "estimación",
+  sinPct: "—",
+  pie: (edad: number, commit: string | undefined, full: boolean) =>
+    `Datos de ${haceDias(edad)}${commit ? ` · commit ${commit}` : ""} · ${full ? "con tareas" : "solo resumen"}`,
+  esperandoEnvio: "Esperando el primer envío",
+  despuesDeLink: ["En la carpeta del proyecto, después de ", ", corre:"] as const,
+  creado: (fecha: string, hint: string) => `Creado el ${fecha} · token ${hint}…`,
+  sinDatos: "Sin datos",
+  venceEn: (dleft: number) => (dleft < 0 ? `venció ${haceDias(-dleft)}` : enDias(dleft)),
+} as const;
+
+export const SALUD: Readonly<Record<"late" | "risk" | "ok" | "none" | "done" | "paused", string>> = {
+  late: "Atrasado",
+  risk: "En riesgo",
+  ok: "A tiempo",
+  none: "Sin fechas",
+  done: "Todo hecho",
+  paused: "En pausa",
+};
+
+export const ESTADO_FECHA: Readonly<Record<"overdue" | "at_risk" | "on_time" | "met", string>> = {
+  overdue: "Vencido",
+  at_risk: "En riesgo",
+  on_time: "A tiempo",
+  met: "Cumplido",
+};
+export const SIN_FECHA = "Sin fecha";
+export const FIRME = "firme";
+
+/** «A tiempo, con datos de hace 9 días». */
+export function etiquetaSalud(palabra: string, edad: number, fresca: boolean): string {
+  return fresca ? palabra : `${palabra}, con datos de ${haceDias(edad)}`;
+}
+
+/** Dato viejo: la fecha ya pasó y el snapshot todavía no lo sabe. «H1 vencía el 5 de diciembre (datos del 1 de diciembre)». */
+const vencia = (que: string, v: DatoViejo) => `${que} vencía el ${fechaLarga(v.fecha)} (datos del ${fechaLarga(v.datos)})`;
+
+export function motivoTexto(m: Motivo, _multiPista: boolean): string {
+  switch (m.k) {
+    case "overdue":
+      return `${m.hito} venció ${haceDias(m.dias)}`;
+    case "at_risk":
+      if (m.viejo !== undefined) return vencia(m.hito, m.viejo);
+      return m.dleft < 0 ? `${m.hito} está en riesgo y venció ${haceDias(-m.dleft)}` : `${m.hito} está en riesgo y vence ${enDias(m.dleft)}`;
+    case "upcoming": {
+      const que = `${m.hito}${m.pista ? ` de ${m.pista}` : ""}${m.firme ? " (fecha firme)" : ""}`;
+      if (m.viejo !== undefined) return vencia(que, m.viejo);
+      return m.dleft < 0 ? `${que} vencía ${haceDias(-m.dleft)}` : `${que} vence ${enDias(m.dleft)}`;
+    }
+    case "sin_fechas":
+      return "No tiene fechas límite pendientes";
+    case "en_pausa":
+      return "En pausa";
+    case "terminado":
+      return "Terminado";
+  }
+}
+
+export function resumenTexto(r: Resumen): string {
+  const partes: string[] = [];
+  partes.push(`${r.activos} ${plural(r.activos, "proyecto activo", "proyectos activos")}${r.inactivos > 0 ? ` y ${r.inactivos} en pausa` : ""}.`);
+  const v = r.vencidas.proyectos;
+  const n = r.fechasVencidas;
+  if (v.length > 0 && n > 0) {
+    const arrastre =
+      r.vencidas.arrastrados > 0
+        ? `, que ${plural(n, "mueve", "mueven")} ${r.vencidas.arrastrados} ${plural(r.vencidas.arrastrados, "hito", "hitos")} detrás`
+        : "";
+    partes.push(n === 1 ? `Una fecha vencida, en ${v[0]}${arrastre}.` : `${n} fechas vencidas, en ${unirLista(v)}${arrastre}.`);
+  } else if (r.activos > 0) {
+    partes.push("Ninguna fecha vencida.");
+  }
+  if (r.proximaFirme !== null) partes.push(`La próxima fecha firme es el ${fechaLarga(r.proximaFirme.fecha)} (${r.proximaFirme.proyecto}).`);
+  if (r.avanceSemana !== null && r.avanceSemana.length > 0) partes.push(`Esta semana hubo avance en ${unirLista(r.avanceSemana)}.`);
+  return partes.join(" ");
+}
+
+// ---------- Primeros pasos (ux-tablero.md §12.2) ----------
+export const PASOS = {
+  p1: "Prepara la carpeta",
+  p1a: "En la carpeta de tu proyecto, corre:",
+  p1b: ["Crea ", " si no existe, con una plantilla para tus hitos y tareas, y ", ". No envía nada."] as const,
+  p2: "Crea el proyecto aquí",
+  p2a: ["Te daremos su token una sola vez, con la instrucción ", " para guardarlo en tu máquina."] as const,
+  p2hecho: "Hecho",
+  p2creado: (nombre: string) => `Creaste «${nombre}». Si no lo enlazaste todavía, rota su token en Configurar y usa `,
+  p3: "Envía el primer dato",
+  p3a: "Desde la misma carpeta:",
+  p3b: "¿Quieres ver antes exactamente qué se envía? ",
+  nota: {
+    recibe: "Qué recibe Kairos",
+    recibeTexto: "El resumen de tu ROADMAP: avance, hitos, fechas y, si lo eliges, las tareas. Nunca tu código.",
+    cli: "¿Aún no tienes el CLI?",
+    cliTexto: ["Las instrucciones están en el ", "README del repositorio", "."] as const,
+    cuanto: "Cuánto toma",
+    cuantoTexto: "Unos 5 minutos por proyecto.",
+  },
+} as const;
+
+// ---------- Línea de comando ----------
+export const COMANDO = {
+  copiar: "Copiar",
+  copiado: "Copiado",
+  copiarEtiqueta: (cmd: string) => `Copiar «${cmd}»`,
+} as const;
+
+// ---------- Gestión de proyectos (ux-tablero.md §12.3) ----------
+export const GESTION = {
+  titulo: "Proyectos",
+  contador: (n: number) => `${n} de 20`,
+  intro: ["Cada proyecto tiene un token para que ", " envíe sus datos. El token se muestra una sola vez, al crear o al rotar."] as const,
+  campo: "Nombre del proyecto nuevo",
+  campoPasos: "Nombre del proyecto",
+  pista: ["Es el nombre que verás en el tablero. Te sugerimos el mismo de ", " en tu ROADMAP."] as const,
+  crear: "Crear proyecto",
+  creando: "Creando…",
+  nombreVacio: "Escribe un nombre para el proyecto.",
+  nombreInvalido: "El nombre debe tener de 1 a 100 caracteres, sin caracteres de control.",
+  renombrar: "Renombrar",
+  rotar: "Rotar token",
+  borrar: "Borrar",
+  renombrarEtiqueta: (n: string) => `Renombrar «${n}»`,
+  rotarEtiqueta: (n: string) => `Rotar el token de «${n}»`,
+  borrarEtiqueta: (n: string) => `Borrar «${n}»`,
+  nombreNuevoEtiqueta: (n: string) => `Nombre nuevo de «${n}»`,
+  guardar: "Guardar",
+  guardando: "Guardando…",
+  cancelar: "Cancelar",
+  meta: (hint: string, desde: string) => ` · token ${hint}… desde el ${desde}`,
+  ultimoEnvio: (edad: number) => `Último envío ${haceDias(edad)}`,
+  sinEnvios: "Sin envíos todavía",
+  borrado: (n: string) => `Se borró «${n}».`,
+  renombrado: (n: string) => `Ahora se llama «${n}».`,
+  errorGenerico: "No se pudo guardar el nombre. Vuelve a intentarlo.",
+} as const;
+
+export const ROTAR = {
+  titulo: (n: string) => `¿Rotar el token de «${n}»?`,
+  texto1: (hint: string) => `Se crea un token nuevo y el actual (${hint}…) deja de funcionar en ese momento.`,
+  texto2: ["Después tendrás que volver a usar ", " en cada máquina o secreto de CI que envíe este proyecto."] as const,
+  texto3: "Los datos y el historial no cambian.",
+  confirmar: "Rotar token",
+  enCurso: "Rotar token…",
+  reintentar: "Volver a intentar",
+  sinRespuesta: [
+    "No llegó la respuesta del servidor.",
+    "Si el token alcanzó a rotarse, el anterior ya no funciona y el nuevo no se puede recuperar: vuelve a intentarlo para obtener otro.",
+  ] as const,
+} as const;
+
+export const BORRAR = {
+  titulo: (n: string) => `¿Borrar «${n}»?`,
+  conDatos: "Se borran su último snapshot, su historial y su token.",
+  sinDatos: "Se borra el proyecto y su token. Todavía no tenía datos.",
+  texto2: "Tu ROADMAP y tu código no se tocan: viven en tu máquina. Esto no se puede deshacer.",
+  texto3: "Si solo quieres dejar de verlo un tiempo, marca su ROADMAP con «estado: pausado» y queda en «En pausa».",
+  confirmar: (n: string) => `Borrar «${n}»`,
+  enCurso: "Borrando…",
+  fallo: ["No se pudo borrar.", "No cambió nada. Revisa tu conexión y vuelve a intentarlo."] as const,
+} as const;
+
+// ---------- Token una sola vez (ux-tablero.md §12.4; decisiones 2 y 3) ----------
+export const TOKEN = {
+  tituloNuevo: (n: string) => `Proyecto creado: «${n}»`,
+  tituloRotado: (n: string) => `Token nuevo de «${n}»`,
+  tituloNuevoSolo: "Proyecto creado",
+  tituloRotadoSolo: "Token nuevo",
+  entrada: "Este es su token. Es lo que usa el CLI para enviar los datos de este proyecto, y solo sirve para eso.",
+  copiar: "Copiar token",
+  copiado: "Copiado. Pégalo cuando kairos link te lo pida; el portapapeles lo conserva hasta que copies otra cosa.",
+  noCopio: "No se pudo copiar solo. El token quedó seleccionado: cópialo con ⌘C o Ctrl+C.",
+  aviso: "Este token no se vuelve a mostrar. Si lo pierdes, rótalo.",
+  avisoRotado: [" El token anterior ya no funciona. Vuelve a usar ", " en cada máquina o secreto de CI que lo use."] as const,
+  enlazar: "Enlázalo en tu máquina",
+  instruccion: ["En la carpeta del proyecto (donde está ", "), corre:"] as const,
+  pistaPegar: "Te pedirá el token: pégalo y pulsa Enter. No se verá mientras lo pegas; es normal.",
+  pistaCi: ["¿Lo usas en CI? Guárdalo como secreto con el nombre ", "."] as const,
+  pistaPush: ["Después, ", " envía el primer dato."] as const,
+  guardado: "Ya lo guardé",
+  guarda: ["Todavía no copiaste el token.", "Si cierras ahora, para tener otro tendrás que rotarlo."] as const,
+  volver: "Volver al token",
+  cerrarSinCopiar: "Cerrar sin copiar",
+} as const;
+
+// ---------- Configuración (ux-tablero.md §12.6) ----------
+export const CONFIG = {
+  titulo: "Configuración",
+  cerrar: "Cerrar",
+  intro: "Tus proyectos viven en tu cuenta. El nombre del saludo y los colores se guardan solo en este dispositivo.",
+  cuenta: "Cuenta",
+  comoLogin: (login: string) => `Entraste con GitHub como ${login}.`,
+  salir: "Salir",
+  saliendo: "Saliendo…",
+  salirNota: "Al salir se borran de este dispositivo los datos del tablero. Tu nombre del saludo y tus colores se quedan.",
+  salirFallo: "No se pudo cerrar la sesión. Vuelve a intentarlo.",
+  borrarDispositivo: "Borrar los datos de este dispositivo",
+  borrarDispositivoNota: NOTA_BORRADO,
+} as const;
+
+// ---------- Detalle y no encontrado ----------
+export const DETALLE = {
+  volver: "← Tablero",
+  volverOculto: " (o pulsa Esc)",
+  procedencia: (fecha: string, commit: string | undefined, full: boolean) =>
+    `Datos del ${fecha}${commit ? ` · commit ${commit}` : ""} · ${full ? "con tareas" : "solo resumen"}`,
+  alias: (n: string) => `En el ROADMAP se llama «${n}».`,
+  peso: (hecho: string, total: string, pistas: number) =>
+    `${hecho} de ${total} de peso hecho · ${pistas} ${plural(pistas, "pista", "pistas")}`,
+  resumen: (n: string) => `${n} manda solo el resumen, así que aquí no aparecen sus tareas: de cada hito se sabe cuántas lleva.`,
+  resumenComo: ["Si quieres verlas, pon ", " en ", " y vuelve a hacer ", "."] as const,
+  pista: (n: string) => `Pista ${n}`,
+  hitos: "Hitos",
+  estadoPista: { active: "Activa", paused: "En pausa", done: "Terminada" } as const,
+  meta: "Meta: ",
+  pesoPista: (hecho: string, total: string) => `${hecho} de ${total} de peso`,
+  tareas: (hechas: number, total: number) => `${hechas} de ${total} ${plural(total, "tarea", "tareas")}`,
+  siguienteHito: "siguiente hito",
+  terceros: "De terceros, pendiente: ",
+  deTerceros: "de terceros",
+  pesoTarea: (p: string) => `peso ${p}`,
+  hecha: "Hecha: ",
+  pendiente: "Pendiente: ",
+  avisos: "Avisos al leer el ROADMAP",
+  sinAvisos: "Sin avisos al leer el ROADMAP.",
+  gestionar: "Renombrar, rotar el token o borrar este proyecto",
+  sinEnvio: "Este proyecto todavía no tiene datos.",
+} as const;
+
+export const NO_ENCONTRADO = {
+  proyecto: "Ese proyecto no existe o es de otra cuenta.",
+  pagina: "Esta página no existe.",
+  volver: "Volver al tablero",
+} as const;

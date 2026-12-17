@@ -1,0 +1,36 @@
+/* Tema Cuaderno (ux-tablero.md §11.3): claro y oscuro según el sistema, con light-dark(). Único sitio con colores. */
+:root[data-tema="cuaderno"] {
+  color-scheme: light dark;
+  --bg: light-dark(#FBFCFE, #1E2A25);
+  --surface: light-dark(#FFFFFF, #24332C);
+  --band: light-dark(#F2F5FA, #2A3B33);
+  --ink: light-dark(#1B2D5B, #EEF2EA);
+  --ink-2: light-dark(#4D5B7C, #B5C2B8);
+  --rule: light-dark(#DCE4F0, #3A4B42);
+  --margin: light-dark(#E2A3A6, #7A4A44);
+  --today: var(--ink);
+  --late: light-dark(#B5222B, #FF9C8F);
+  --risk: light-dark(#8A5300, #F0C66B);
+  --ok: light-dark(#2D6A3E, #9AD9A8);
+  --met: light-dark(#5F6B80, #B0BBB2);
+  --old: light-dark(#5E6672, #9AA5A0);
+  --p1: light-dark(#2F55A4, #9DB8F2);
+  --p2: light-dark(#7A3A6E, #E3A6D6);
+  --p3: light-dark(#1D5E66, #86CFD6);
+  --p4: light-dark(#5B47A6, #B9AEF5);
+  --p5: light-dark(#8C4A2F, #F0B08F);
+  --p6: light-dark(#4A5568, #B4BFD0);
+  --p7: light-dark(#9B2C64, #F4A3C8);
+  --p8: light-dark(#0B6487, #8ED3F0);
+  --on-p: light-dark(#FFFFFF, #1E2A25);
+  --paper-line: light-dark(#DCE4F0, #2C3A33);
+  --paper: repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 1px), var(--paper-line) calc(1.75rem - 1px) 1.75rem);
+  --radius: 3px;
+  --card-shadow: 0 1px 0 light-dark(#DCE4F0, transparent);
+  --backdrop: light-dark(rgba(10, 16, 28, .45), rgba(0, 0, 0, .6));
+  --shadow-modal: 0 10px 30px light-dark(rgba(10, 16, 28, .25), rgba(0, 0, 0, .5));
+  --font-body: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-ui: var(--font-body);
+  --font-display: var(--font-body);
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}

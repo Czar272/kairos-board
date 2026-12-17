@@ -1,0 +1,11 @@
+{
+  "name": "Kairos Board",
+  "short_name": "Kairos",
+  "description": "Avance, fechas límite y siguiente tarea de tus proyectos.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBFCFE",
+  "theme_color": "#1B2D5B"
+}

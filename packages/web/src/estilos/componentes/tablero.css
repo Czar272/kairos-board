@@ -1,0 +1,60 @@
+/* Cabecera, encabezado, «Para hoy» y primeros pasos. */
+.app-top { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); align-items: center; justify-content: space-between; padding-top: var(--sp-4); padding-bottom: var(--sp-2); }
+.app-top .acts { display: flex; gap: var(--sp-4); align-items: center; font-size: var(--fs-s); }
+.brand { font-weight: 700; letter-spacing: .01em; font-family: var(--font-display); text-decoration: none; }
+
+.hello { padding-top: var(--sp-6); padding-bottom: var(--sp-4); display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); gap: var(--sp-4) var(--sp-7); align-items: end; }
+.hello h1 { margin: 0; font-weight: 400; font-size: var(--fs-xl); line-height: 1.1; letter-spacing: -.01em; font-family: var(--font-display); }
+.hello .greet { margin: var(--sp-2) 0 0; font-size: var(--fs-l); color: var(--ink-2); font-style: italic; overflow-wrap: anywhere; }
+.hello .lede { margin: var(--sp-2) 0 0; max-width: 48rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.hello .lede:empty { display: none; }
+
+.sec-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-4); margin: var(--sp-6) 0 var(--sp-3); }
+.sec-h h2, .sec-h h3 { margin: 0; font-size: var(--fs-l); font-weight: 700; font-family: var(--font-display); }
+.sec-h .sub { font-size: var(--fs-s); }
+
+.mono { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.5rem; padding: 0 .3rem; border-radius: var(--radius); background: var(--pc, var(--p1)); color: var(--on-p); font: 700 .75rem/1 var(--font-ui); letter-spacing: .02em; }
+.paused .mono { background: var(--old); }
+
+.today-box { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr); gap: var(--sp-5); align-items: start; }
+.ftask { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); padding: var(--sp-4) var(--sp-5); background: var(--surface); border: 1px solid var(--rule); border-left: 6px solid var(--pc, var(--ink)); border-radius: var(--radius); box-shadow: var(--card-shadow); }
+.ftask .mono { grid-row: span 4; align-self: start; height: 2rem; min-width: 2.5rem; font-size: .8125rem; margin-top: .3rem; }
+.ftask .tt { margin: 0; font-size: clamp(1.375rem, 3vw, 1.75rem); line-height: 1.25; font-weight: 700; font-family: var(--font-display); overflow-wrap: anywhere; }
+.ftask .where { margin: 0; font-size: var(--fs-m); overflow-wrap: anywhere; }
+.ftask .row { grid-column: 2; margin: var(--sp-1) 0 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center; font-size: var(--fs-s); color: var(--ink-2); }
+.after { border-left: 2px solid var(--margin); padding-left: var(--sp-4); }
+.after h3 { margin: 0; font-size: var(--fs-s); color: var(--ink-2); font-weight: 400; font-style: italic; }
+.after ol { margin: var(--sp-2) 0 0; padding-left: 1.4rem; }
+.after li { margin-bottom: var(--sp-3); line-height: 1.4; overflow-wrap: anywhere; }
+.after li span { display: block; color: var(--ink-2); font-size: var(--fs-s); }
+.ph-today { padding: var(--sp-4) var(--sp-5); border: 1.5px dashed var(--ink-2); border-radius: var(--radius); color: var(--ink-2); }
+.ph-today p { margin: 0; }
+
+/* Primeros pasos */
+.sheet { background: var(--surface); border: 1px solid var(--rule); border-left: 2px solid var(--margin); border-radius: var(--radius); box-shadow: var(--card-shadow); padding: var(--sp-6) var(--sp-6) var(--sp-5); }
+.sheet > h2 { margin: 0 0 var(--sp-2); font: 700 var(--fs-l)/1.25 var(--font-display); }
+.steps { list-style: none; margin: var(--sp-4) 0 0; padding: 0; counter-reset: st; display: grid; gap: var(--sp-4); }
+.steps > li { counter-increment: st; padding: var(--sp-4) var(--sp-5) var(--sp-4) calc(var(--sp-5) + 3rem); position: relative; background: var(--surface); border: 1px solid var(--rule); border-left: 2px solid var(--margin); border-radius: var(--radius); }
+.steps > li::before { content: counter(st); position: absolute; left: var(--sp-5); top: var(--sp-4); font: 400 2.25rem/1 var(--font-display); color: var(--ink-2); }
+.steps h3 { margin: 0; font-size: var(--fs-l); font-family: var(--font-display); }
+.steps p { margin: var(--sp-1) 0 0; max-width: 46rem; }
+.steps .sub { font-size: var(--fs-s); }
+.facts.aside { margin-top: var(--sp-5); }
+
+.foot { padding-top: var(--sp-6); padding-bottom: var(--sp-6); font-size: var(--fs-xs); }
+
+/* Detalle mínimo */
+.detalle .pista { margin-top: var(--sp-5); }
+.detalle .pista h2 { margin: 0; font: 700 var(--fs-l)/1.25 var(--font-display); }
+.detalle .hitos { margin: var(--sp-3) 0 0; padding-left: 0; list-style: none; display: grid; gap: var(--sp-3); }
+.detalle .hitos p { margin: 0; }
+.detalle .row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+
+@media (max-width: 60rem) {
+  .hello, .today-box { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .sheet { padding: var(--sp-4); }
+  .steps > li { padding-left: calc(var(--sp-4) + 2.5rem); }
+  .steps > li::before { left: var(--sp-4); font-size: 1.75rem; }
+}

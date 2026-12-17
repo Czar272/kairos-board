@@ -2,13 +2,35 @@
   "name": "@kairos-board/web",
   "version": "0.0.0",
   "private": true,
-  "description": "Web de Kairos Board (Vite + React, PWA). Se implementa en H1.",
+  "description": "Web de Kairos Board (Vite + React, PWA).",
   "license": "AGPL-3.0-only",
   "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
   "scripts": {
-    "build": "node scripts/build-provisional.mjs"
+    "dev": "vite",
+    "dev:api": "pnpm --filter @kairos-board/api exec wrangler d1 migrations apply kairos --local && pnpm --filter @kairos-board/api exec wrangler dev --ip 127.0.0.1 --var APP_ORIGIN:http://localhost:5173",
+    "build": "vite build",
+    "preview:pages": "vite build && wrangler d1 migrations apply kairos --local && wrangler pages dev dist --port 8788",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.sw.json && tsc -p tsconfig.node.json"
   },
   "dependencies": {
-    "@kairos-board/api": "workspace:*"
+    "@kairos-board/api": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@kairos-board/roadmap": "workspace:*",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "happy-dom": "21.0.4",
+    "vite": "8.4.4",
+    "wrangler": "4.175.0"
   }
 }

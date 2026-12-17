@@ -1,0 +1,57 @@
+/* Tarjetas de proyecto, chip de fecha e insignia de salud. --pc llega en línea con varColor(). */
+.chip { display: inline-flex; align-items: center; gap: .3rem; padding: 0 .45rem; border: 1.5px solid currentColor; border-radius: 999px; font: 700 var(--fs-xs)/1.5rem var(--font-ui); white-space: nowrap; background: var(--surface); }
+.chip.overdue { color: var(--late); }
+.chip.at_risk { color: var(--risk); }
+.chip.on_time { color: var(--ok); }
+.chip.met { color: var(--met); }
+.chip.none { color: var(--ink-2); border-style: dashed; }
+.chip .d { font-weight: 400; color: var(--ink); }
+.chip .firm { font-weight: 700; color: var(--ink); text-decoration: underline double; text-underline-offset: 2px; }
+
+.health { display: inline-flex; align-items: center; gap: .3rem; font: 700 var(--fs-xs)/1.2 var(--font-ui); white-space: nowrap; }
+.health.late { color: var(--late); }
+.health.risk { color: var(--risk); }
+.health.ok { color: var(--ok); }
+.health.none, .health.done { color: var(--met); }
+.health.paused { color: var(--old); }
+.health[data-frescura="aging"] .ic, .health[data-frescura="old"] .ic { --fill: none; --glyph: currentColor; --dash: 2.2 1.8; }
+.health[data-frescura="old"] { color: var(--old); }
+.health .age { font-weight: 400; color: var(--ink-2); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: var(--sp-5); }
+.card { position: relative; background: var(--surface); border: 1px solid var(--rule); border-top: 0; border-radius: var(--radius); box-shadow: var(--card-shadow); padding: 0 var(--sp-5) var(--sp-4); min-height: 17rem; display: flex; flex-direction: column; }
+.card::before { content: ""; position: absolute; left: -1px; right: -1px; top: 0; height: 5px; background: var(--pc, var(--p1)); border-radius: var(--radius) var(--radius) 0 0; }
+.card.paused::before { background: var(--old); }
+.card header { display: flex; align-items: center; gap: var(--sp-3); padding-top: var(--sp-5); }
+.card h3 { margin: 0; font-size: var(--fs-l); line-height: 1.2; flex: 1; min-width: 0; font-family: var(--font-display); overflow-wrap: anywhere; }
+.card h3 a { text-decoration: none; }
+.card h3 a:hover { text-decoration: underline; }
+.card h3 a::after { content: ""; position: absolute; inset: 0; }
+.card:has(h3 a:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.card h3 a:focus-visible { outline: none; }
+.card .pct { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-3) 0 var(--sp-2); font-family: var(--font-ui); font-variant-numeric: tabular-nums lining-nums; }
+.card .pct b { font-size: 2rem; line-height: 1; font-weight: 400; min-width: 4.2rem; }
+.card .pct small { color: var(--ink-2); font-size: var(--fs-xs); white-space: nowrap; }
+.segs { flex: 1; display: flex; gap: 3px; height: .75rem; }
+.seg { position: relative; overflow: hidden; border: 1px solid var(--pc); border-radius: 2px; background: repeating-linear-gradient(-45deg, var(--pc) 0 1px, transparent 1px 4px); }
+.seg i { position: absolute; inset: 0 auto 0 0; background: var(--pc); }
+.card.paused .seg { --pc: var(--old); }
+.soon-note { display: flex; gap: .45rem; align-items: baseline; margin: var(--sp-1) 0 var(--sp-2); font-size: var(--fs-s); color: var(--ink-2); line-height: 1.4; }
+.soon-note .ic { align-self: center; }
+.est { font-size: var(--fs-xs); color: var(--ink-2); border: 1px dashed var(--ink-2); border-radius: var(--radius); padding: 0 .3rem; margin-left: .25rem; white-space: nowrap; }
+.facts { margin: var(--sp-2) 0 0; display: grid; grid-template-columns: 7.5rem 1fr; gap: var(--sp-2) var(--sp-3); font-size: var(--fs-s); line-height: 1.45; }
+.facts > div { display: contents; }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.card footer { margin-top: auto; padding-top: var(--sp-3); color: var(--ink-2); font-size: var(--fs-xs); font-family: var(--font-ui); }
+.card.nosnap { min-height: 0; }
+.card.nosnap::before { background: repeating-linear-gradient(90deg, var(--pc) 0 10px, transparent 10px 16px); }
+.card .waiting { margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-m); overflow-wrap: anywhere; }
+.card .waiting + p { margin: 0; color: var(--ink-2); font-size: var(--fs-s); }
+.card .cmd { position: relative; z-index: 1; }
+
+@media (max-width: 40rem) {
+  .card { padding: 0 var(--sp-4) var(--sp-4); min-height: 0; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 0 var(--sp-3); }
+  .facts dd { margin-bottom: var(--sp-2); }
+}
