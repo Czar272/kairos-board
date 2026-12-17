@@ -147,7 +147,11 @@ jobs:
           fi
           # D1: una cookie bien formada pero inexistente llega a la consulta de sesión; 401 = D1 responde, 500 = binding o tabla rotos.
           falsa="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-          codigo="$(curl -s -o /dev/null -w '%{http_code}' -H "Cookie: __Host-kb_session=$falsa" "$base/board")"
+          for i in 1 2 3 4 5 6; do
+            codigo="$(curl -s -o /dev/null -w '%{http_code}' -H "Cookie: __Host-kb_session=$falsa" "$base/board")"
+            [ "$codigo" = 401 ] && break
+            sleep 10
+          done
           if [ "$codigo" != 401 ]; then
             echo "::error::/board con una sesión inexistente respondió ${codigo} (debe ser 401: D1 no responde bien)."
             exit 1
