@@ -1,0 +1,7 @@
+# Cabeceras de los estáticos de Pages (h1-api-seguridad.md H1-5). Vite copia public/ a dist/ tal cual.
+# No aplican a /api/*: esas respuestas salen de Functions y la API pone sus propias cabeceras.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; img-src 'self' https://avatars.githubusercontent.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

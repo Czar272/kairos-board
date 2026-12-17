@@ -1,0 +1,154 @@
+name: Deploy
+
+# Despliega la web y la API (Pages Functions) a Cloudflare Pages cuando CI pasa en main.
+# Orden: migraciones D1 remotas (preview y production) y después el despliegue de Pages.
+# Secretos de GitHub: CLOUDFLARE_API_TOKEN (Pages edit + D1 edit, solo esta cuenta) y CLOUDFLARE_ACCOUNT_ID.
+# Los secretos de la app (GITHUB_CLIENT_SECRET, ALLOWED_GITHUB_IDS) viven solo en Cloudflare; aquí no se tocan.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Redespliegue manual (solo desde main). No espera a CI: úsalo solo con un main que ya pasó.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un solo despliegue a la vez; no se cancela uno a medias (dejaría las migraciones sin desplegar el código).
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+  WRANGLER_HIDE_BANNER: "true"
+
+jobs:
+  desplegar:
+    name: Pages (production)
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://kairos-board.pages.dev
+    env:
+      # El commit que pasó CI (workflow_run) o el de main (manual).
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      # Si CI de un commit viejo termina después que el de uno nuevo, no se despliega lo viejo.
+      - name: Comprobar que es el último commit de main
+        id: vigente
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          actual="$(git ls-remote "https://github.com/${REPO}.git" refs/heads/main | cut -f1)"
+          if [ "$actual" = "$SHA" ]; then
+            echo "desplegar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main ya está en ${actual}; se omite el despliegue de ${SHA}."
+            echo "desplegar=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.vigente.outputs.desplegar == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+
+      # Sin `version`: toma pnpm de `packageManager` en package.json.
+      - if: steps.vigente.outputs.desplegar == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - if: steps.vigente.outputs.desplegar == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          # Sin caché a propósito: la caché de pnpm la escribe CI y no debe llegar a los pasos con secretos.
+
+      - name: Instalar dependencias
+        if: steps.vigente.outputs.desplegar == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build de la web
+        if: steps.vigente.outputs.desplegar == 'true'
+        run: pnpm --filter @kairos-board/web build
+
+      # wrangler vive en packages/api; --cwd ../web usa el wrangler.jsonc de Pages (bindings por entorno).
+      - name: Migraciones D1 remotas (preview)
+        if: steps.vigente.outputs.desplegar == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter @kairos-board/api exec wrangler --cwd ../web d1 migrations apply kairos-preview --remote --env preview
+
+      - name: Migraciones D1 remotas (production)
+        if: steps.vigente.outputs.desplegar == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter @kairos-board/api exec wrangler --cwd ../web d1 migrations apply kairos --remote --env production
+
+      # --branch main = rama de producción del proyecto de Pages => usa env.production del wrangler.jsonc.
+      - name: Desplegar a Pages
+        id: desplegar
+        if: steps.vigente.outputs.desplegar == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_DIRECTORY: ${{ runner.temp }}/wrangler-salida
+        run: |
+          pnpm --filter @kairos-board/api exec wrangler --cwd ../web \
+            pages deploy --project-name kairos-board --branch main \
+            --commit-hash "$SHA" --commit-dirty=false
+          # URL única de ESTE despliegue: la prueba de humo no debe validar el anterior por el alias.
+          url="$(node -e '
+            const fs = require("fs"), path = require("path"), dir = process.argv[1];
+            let url = "";
+            for (const f of fs.readdirSync(dir)) for (const l of fs.readFileSync(path.join(dir, f), "utf8").split("\n")) {
+              try { const e = JSON.parse(l); if (e.type === "pages-deploy-detailed" && e.url && e.environment === "production") url = e.url; } catch {}
+            }
+            process.stdout.write(url);
+          ' "$WRANGLER_OUTPUT_FILE_DIRECTORY")"
+          case "$url" in
+            https://*.kairos-board.pages.dev) echo "url=$url" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::No se obtuvo la URL del despliegue."; exit 1 ;;
+          esac
+
+      - name: Comprobar la API desplegada
+        if: steps.vigente.outputs.desplegar == 'true'
+        env:
+          URL_DESPLIEGUE: ${{ steps.desplegar.outputs.url }}
+        run: |
+          base="$URL_DESPLIEGUE/api/v1"
+          ok=false
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$base/health" | grep -q '"ok":true'; then ok=true; break; fi
+            sleep 10
+          done
+          if [ "$ok" != true ]; then
+            echo "::error::/api/v1/health no respondió tras el despliegue."
+            exit 1
+          fi
+          # D18: dev-login nunca existe en producción.
+          codigo="$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Origin: https://kairos-board.pages.dev' -H 'Content-Type: application/json' \
+            -d '{"github_id":1,"login":"x"}' "$base/auth/dev-login")"
+          if [ "$codigo" != 404 ]; then
+            echo "::error::dev-login respondió ${codigo} en producción (debe ser 404)."
+            exit 1
+          fi
+          # D1: una cookie bien formada pero inexistente llega a la consulta de sesión; 401 = D1 responde, 500 = binding o tabla rotos.
+          falsa="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          codigo="$(curl -s -o /dev/null -w '%{http_code}' -H "Cookie: __Host-kb_session=$falsa" "$base/board")"
+          if [ "$codigo" != 401 ]; then
+            echo "::error::/board con una sesión inexistente respondió ${codigo} (debe ser 401: D1 no responde bien)."
+            exit 1
+          fi
