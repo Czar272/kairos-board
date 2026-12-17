@@ -14,7 +14,7 @@ const SECTION = /^##\s+(.*)$/s;
 const GOAL = /^>\s*\*\*Meta[^*]*\*\*\s*(.*)$/s;
 const RADAR_ITEM = /^\s*[-*]\s+\*\*(.+?):?\*\*:?\s*(.*)$/s;
 const DEADLINE_ALL = /\[l[ií]mite\s+(\d{4}-\d{2}-\d{2})(\s+firme)?\s*\]/giu;
-const DEADLINE_EXACT = /^\[l[ií]mite\s+(\d{4}-\d{2}-\d{2})(\s+firme)?\s*\]$/iu;
+const DEADLINE_INSIDE = /\[l[ií]mite\s+\d{4}-\d{2}-\d{2}(?:\s+firme)?\s*\]/iu;
 /** Parece una etiqueta de límite (tiene un dígito) pero puede no cumplir la sintaxis (§2.5). */
 const DEADLINE_LIKE = /\[l[ií]mite(?!\p{L})[^\]]*\d[^\]]*\]/giu;
 
@@ -171,7 +171,8 @@ function readWeight(n: string | undefined, lineNo: number, warnings: Warning[]):
 
 function readMilestone(heading: string, lineNo: number, warnings: Warning[]): ParsedMilestone {
   for (const m of heading.matchAll(DEADLINE_LIKE)) {
-    if (!DEADLINE_EXACT.test(m[0])) {
+    // §2.5: una coincidencia que es o contiene una etiqueta con la sintaxis válida no avisa.
+    if (!DEADLINE_INSIDE.test(m[0])) {
       warnings.push({
         line: lineNo,
         message: `Etiqueta de límite mal escrita: «${m[0]}». Usa [límite AAAA-MM-DD]; queda como parte del nombre.`,

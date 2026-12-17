@@ -134,7 +134,7 @@ Un hito puede llevar una fecha límite en su encabezado:
 - Si hay más de una etiqueta, vale la primera y el lector **debe** emitir un aviso.
 - **Nombre del hito:** el encabezado sin ninguna etiqueta de límite (válida, inválida o repetida), con los espacios seguidos reducidos a uno y sin espacios a los lados.
 - Solo cuenta la primera etiqueta: si su fecha no es válida, el hito queda sin fecha límite aunque haya otra etiqueta después.
-- **Etiqueta mal escrita:** un texto del encabezado que cumple `\[l[ií]mite(?!\p{L})[^\]]*\d[^\]]*\]` (sin distinguir mayúsculas) pero no la sintaxis anterior, como `[límite 2027-3-5]`, `[límite: 2027-03-05]` o `[límite 2027-03-05 frme]`, no es una etiqueta. No fija fecha, no cuenta como primera etiqueta y queda en el nombre del hito. El lector **debe** emitir un aviso. Una etiqueta con la sintaxis correcta y una fecha que no existe (`[límite 2027-02-30]`) sí es etiqueta: es inválida y se quita del nombre.
+- **Etiqueta mal escrita:** un texto del encabezado que cumple `\[l[ií]mite(?!\p{L})[^\]]*\d[^\]]*\]` (sin distinguir mayúsculas) pero no la sintaxis anterior, como `[límite 2027-3-5]`, `[límite: 2027-03-05]`, `[límite 2027-03-05 frme]` o `[límite [2027-03-05]]`, no es una etiqueta. Las coincidencias se buscan en el encabezado original, de izquierda a derecha y sin solaparse, como en una búsqueda global de la expresión. Una coincidencia que es una etiqueta con la sintaxis anterior, o que la contiene, no avisa: en `[límite [límite 2027-03-05]` la etiqueta interna es válida y no hay aviso, y `[límite 2027-05-01] [límite [nota 3]` avisa solo por `[límite [nota 3]`. No fija fecha, no cuenta como primera etiqueta y queda en el nombre del hito. El lector **debe** emitir un aviso. Una etiqueta con la sintaxis correcta y una fecha que no existe (`[límite 2027-02-30]`) sí es etiqueta: es inválida y se quita del nombre.
 - `firme` marca una fecha externa que no se mueve (entrega a un cliente, defensa, convocatoria). No cambia ningún cálculo de esta especificación; las herramientas la usan para resaltar el hito y nunca proponen correrla.
 - La etiqueta solo se interpreta en el encabezado de un hito. En casillas u otras líneas es texto normal.
 
@@ -192,6 +192,7 @@ Un proyecto puede repartirse en varios `ROADMAP.md`, uno por pista, todos con el
 - `porcentaje` del proyecto = `100 × Σ peso_hecho / Σ peso_total` de todas sus pistas, con el redondeo de la sección 3 y con la misma aritmética exacta.
 - `alcance` del proyecto es `definido` solo si todas sus pistas lo son.
 - El siguiente hito y la siguiente tarea se calculan por pista.
+- El `porcentaje` del proyecto se calcula con los pesos exactos que leyó el lector. Quien reciba un snapshot no debe recalcularlo a partir de los `weight_done` y `weight_total` publicados, que son aproximaciones (el double más cercano); el `percent` publicado es el autoritativo.
 
 ## 7. Versionado
 

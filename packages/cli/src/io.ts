@@ -1,7 +1,7 @@
 // Entrada y salida: sistema de archivos y git (diseño §1.3 y §2.3; seguridad §1, §3 y §6; seguridad-impl A1, B2–B4).
 import { execFile, type ExecFileOptionsWithStringEncoding } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { constants } from "node:fs";
+import { constants, realpathSync } from "node:fs";
 import { lstat, open, realpath, rename, rm, stat } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, parse, relative, resolve, sep } from "node:path";
@@ -39,7 +39,7 @@ async function realOResuelta(ruta: string): Promise<string> {
 /** true si `hijo` es `padre` o está dentro de él (comparación de rutas, sin tocar el disco). */
 export function isInside(padre: string, hijo: string): boolean {
   const rel = relative(resolve(padre), resolve(hijo));
-  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
 }
 
 // --- Raíz del proyecto ---
@@ -114,6 +114,8 @@ export function trackProblemMessage(p: TrackProblem, missing: (file: string) => 
 export type SafeRead = { ok: true; bytes: Buffer; id: string } | { ok: false; problem: TrackProblem };
 
 // O_NOFOLLOW no existe en Windows: allí se usa 0 y queda solo la comparación de dev e ino.
+// dev e ino se leen siempre como bigint (W1): en NTFS el ino pasa de 2^53 y como número dos archivos distintos
+// podrían dar el mismo double.
 const NO_SEGUIR = typeof constants.O_NOFOLLOW === "number" ? constants.O_NOFOLLOW : 0;
 
 /**
@@ -135,9 +137,9 @@ export async function readFileInRoot(realRoot: string, root: string, file: strin
 
   let revisado;
   try {
-    revisado = await stat(real);
+    revisado = await stat(real, { bigint: true });
     if (!revisado.isFile()) return { ok: false, problem: { kind: "not-file", file } };
-    if (revisado.size > MAX_TRACK_BYTES) return { ok: false, problem: { kind: "too-big", file } };
+    if (revisado.size > BigInt(MAX_TRACK_BYTES)) return { ok: false, problem: { kind: "too-big", file } };
   } catch (e) {
     return { ok: false, problem: { kind: "read", file, detail: mensaje(e) } };
   }
@@ -151,7 +153,7 @@ export async function readFileInRoot(realRoot: string, root: string, file: strin
     return { ok: false, problem: { kind: "read", file, detail: mensaje(e) } };
   }
   try {
-    const st = await fh.stat();
+    const st = await fh.stat({ bigint: true });
     if (!st.isFile() || st.dev !== revisado.dev || st.ino !== revisado.ino) {
       return { ok: false, problem: { kind: "not-file", file } };
     }
@@ -165,7 +167,7 @@ export async function readFileInRoot(realRoot: string, root: string, file: strin
       if (total > MAX_TRACK_BYTES) return { ok: false, problem: { kind: "too-big", file } };
     }
     // Algunos sistemas de archivos (Windows) pueden dar ino 0: entonces se identifica por la ruta real.
-    const id = st.ino !== 0 ? `${st.dev}:${st.ino}` : `ruta:${real}`;
+    const id = st.ino !== 0n ? `${st.dev}:${st.ino}` : `ruta:${real}`;
     return { ok: true, bytes: buf.subarray(0, total), id };
   } catch (e) {
     return { ok: false, problem: { kind: "read", file, detail: mensaje(e) } };
@@ -187,14 +189,14 @@ export type RegularRead =
 export async function readRegularFile(ruta: string, maxBytes: number): Promise<RegularRead> {
   let revisado;
   try {
-    revisado = await lstat(ruta);
+    revisado = await lstat(ruta, { bigint: true });
   } catch (e) {
     if (codigo(e) === "ENOENT" || codigo(e) === "ENOTDIR") return { ok: false, reason: "missing" };
     return { ok: false, reason: "read", detail: mensaje(e) };
   }
   if (revisado.isSymbolicLink()) return { ok: false, reason: "symlink" };
   if (!revisado.isFile()) return { ok: false, reason: "not-file" };
-  if (revisado.size > maxBytes) return { ok: false, reason: "too-big" };
+  if (revisado.size > BigInt(maxBytes)) return { ok: false, reason: "too-big" };
 
   let fh;
   try {
@@ -205,7 +207,7 @@ export async function readRegularFile(ruta: string, maxBytes: number): Promise<R
     return { ok: false, reason: "read", detail: mensaje(e) };
   }
   try {
-    const st = await fh.stat();
+    const st = await fh.stat({ bigint: true });
     if (!st.isFile() || st.dev !== revisado.dev || st.ino !== revisado.ino) return { ok: false, reason: "not-file" };
     const buf = Buffer.alloc(maxBytes + 1);
     let total = 0;
@@ -215,7 +217,7 @@ export async function readRegularFile(ruta: string, maxBytes: number): Promise<R
       total += bytesRead;
       if (total > maxBytes) return { ok: false, reason: "too-big" };
     }
-    return { ok: true, bytes: buf.subarray(0, total), mode: st.mode };
+    return { ok: true, bytes: buf.subarray(0, total), mode: Number(st.mode) };
   } catch (e) {
     return { ok: false, reason: "read", detail: mensaje(e) };
   } finally {
@@ -342,14 +344,47 @@ export function gitEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return limpio;
 }
 
+/** Lo que `cwdSeguro` lee del sistema; se inyecta en las pruebas para simular otra plataforma (W2). */
+export interface EntornoCwd {
+  /** Por defecto `process.platform`. */
+  platform?: NodeJS.Platform;
+  /** Por defecto `process.env`; de aquí sale `SystemRoot` en Windows. */
+  env?: NodeJS.ProcessEnv;
+  /** Por defecto la carpeta personal, la temporal y la de Node. */
+  candidates?: string[];
+  /** Por defecto `realpathSync.native`; si lanza, la candidata se descarta. */
+  realpath?: (ruta: string) => string;
+}
+
 /**
  * Carpeta desde la que se ejecuta git (A1): nunca la raíz ni algo dentro de ella, porque en Windows el ejecutable
- * se busca primero en el `cwd` y un `git.exe` plantado en el repo se ejecutaría. Es la primera de la carpeta
- * personal, la temporal y la de Node que quede fuera de la raíz.
+ * se busca primero en el `cwd` y un `git.exe` plantado en el repo se ejecutaría. Es el realpath de la primera de
+ * la carpeta personal, la temporal y la de Node cuyo realpath quede fuera de la raíz (y de su realpath, si
+ * existe); las que no se pueden resolver se descartan (W2). Si ninguna sirve: `SystemRoot` en Windows y, si no
+ * hay, la raíz del disco.
  */
-function cwdSeguro(root: string): string {
-  const candidatas = [homedir(), tmpdir(), dirname(process.execPath)];
-  return candidatas.find((c) => !isInside(root, c)) ?? parse(resolve(root)).root;
+export function cwdSeguro(root: string, entorno: EntornoCwd = {}): string {
+  const platform = entorno.platform ?? process.platform;
+  const env = entorno.env ?? process.env;
+  const candidatas = entorno.candidates ?? [homedir(), tmpdir(), dirname(process.execPath)];
+  const resolver = entorno.realpath ?? ((ruta: string) => realpathSync.native(ruta));
+  const intentar = (ruta: string): string | null => {
+    try {
+      return resolver(ruta);
+    } catch {
+      return null;
+    }
+  };
+  const raices = [root];
+  const raizReal = intentar(root);
+  if (raizReal !== null && raizReal !== root) raices.push(raizReal);
+  for (const c of candidatas) {
+    const real = intentar(c);
+    if (real !== null && !raices.some((r) => isInside(r, real))) return real;
+  }
+  const systemRoot = env.SystemRoot;
+  if (platform === "win32" && systemRoot) return systemRoot;
+  return parse(resolve(root)).root;
 }
 
 export interface GitInvocation {

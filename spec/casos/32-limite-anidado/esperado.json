@@ -1,0 +1,60 @@
+{
+  "_calculo": "§2.5, etiqueta mal escrita con «[» dentro. Se busca \\[l[ií]mite(?!\\p{L})[^\\]]*\\d[^\\]]*\\] sobre el encabezado original; [^\\]] admite «[». H0 (línea 3): la coincidencia es «[límite [límite 2027-04-01]», que contiene la etiqueta válida «[límite 2027-04-01]»: no avisa. Vale esa etiqueta y se quita: nombre «H0 — Cajas [límite». H0 está completo: cumplido (met). H1 (línea 6): la coincidencia «[límite [2027-04-10]» no contiene ninguna etiqueta válida: avisa, sin fecha, el nombre no cambia. H2 (línea 9): la coincidencia «[límite 2027-04-20 [firme]» tampoco (tras la fecha viene « [», no «]» ni « firme]»): avisa, sin fecha. H3 (línea 12): la primera coincidencia es «[límite 2027-05-01]», que es la propia etiqueta válida; la siguiente, «[límite [nota 3]», tiene un dígito y no contiene etiqueta válida: avisa. Vale 2027-05-01 y se quita: nombre «H3 — Luz [límite [nota 3]». H4 (línea 15): la coincidencia «[límite 2027-3-5 [LÍMITE 2027-05-15 firme]» contiene una válida (mayúsculas permitidas): no avisa; fecha 2027-05-15 firme, nombre «H4 — Cierre [límite 2027-3-5». Hoy 2027-03-15: nada vencido, H3 y H4 a tiempo. Avance: 1 hecho de 5 = 20. Siguiente: H1, «Alquilar camión».",
+  "today": "2027-03-15",
+  "detail": "full",
+  "track": {
+    "name": null,
+    "file": "ROADMAP.md",
+    "status": "active",
+    "scope": "draft",
+    "updated": null,
+    "goal": null,
+    "percent": 20,
+    "weight_done": 1,
+    "weight_total": 5,
+    "milestones": [
+      {
+        "id": "H0", "name": "H0 — Cajas [límite", "percent": 100, "done": 1, "total": 1,
+        "weight_done": 1, "weight_total": 1, "complete": true,
+        "deadline": { "date": "2027-04-01", "firm": false, "status": "met" },
+        "tasks": [
+          { "text": "Comprar cajas", "done": true, "weight": 1, "external": false }
+        ]
+      },
+      {
+        "id": "H1", "name": "H1 — Camión [límite [2027-04-10]]", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Alquilar camión", "done": false, "weight": 1, "external": false }
+        ]
+      },
+      {
+        "id": "H2", "name": "H2 — Llaves [límite 2027-04-20 [firme]]", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false, "deadline": null,
+        "tasks": [
+          { "text": "Entregar llaves", "done": false, "weight": 1, "external": false }
+        ]
+      },
+      {
+        "id": "H3", "name": "H3 — Luz [límite [nota 3]", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-05-01", "firm": false, "status": "on_time" },
+        "tasks": [
+          { "text": "Dar de baja la luz", "done": false, "weight": 1, "external": false }
+        ]
+      },
+      {
+        "id": "H4", "name": "H4 — Cierre [límite 2027-3-5", "percent": 0, "done": 0, "total": 1,
+        "weight_done": 0, "weight_total": 1, "complete": false,
+        "deadline": { "date": "2027-05-15", "firm": true, "status": "on_time" },
+        "tasks": [
+          { "text": "Devolver fianza", "done": false, "weight": 1, "external": false }
+        ]
+      }
+    ],
+    "next": { "milestone": "H1 — Camión [límite [2027-04-10]]", "task": "Alquilar camión", "waiting_on": [], "meanwhile": null },
+    "external_pending": [],
+    "radar": []
+  },
+  "warnings": [{ "line": 6 }, { "line": 9 }, { "line": 12 }]
+}

@@ -1,20 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { parseRoadmap, roundHalfEven, summarizeProject, summarizeTrack } from "../src/index.js";
+import { parseRoadmap, summarizeProject, summarizeTrack } from "../src/index.js";
 
 const lines = (...l: string[]) => l.join("\n");
 const track = (text: string, today = "2026-12-16", detail: "summary" | "full" = "summary") =>
   summarizeTrack(parseRoadmap(text), { file: "ROADMAP.md", today, detail });
 
 describe("redondeo al par (§3)", () => {
+  // H9: roundHalfEven ya no se exporta; el redondeo se comprueba a través de summarizeTrack.
   it.each([
-    [62.5, 62],
-    [63.5, 64],
-    [12.5, 12],
-    [0.5, 0],
-    [16.666, 17],
-    [99.4, 99],
-  ])("%d → %d", (x, esperado) => {
-    expect(roundHalfEven(x)).toBe(esperado);
+    ["5 de 8", ["- [x] a (peso 5)", "- [ ] b (peso 3)"], 62], // 62,5 → 62
+    ["63,5 de 100", ["- [x] a (peso 63,5)", "- [ ] b (peso 36,5)"], 64], // 63,5 → 64
+    ["1 de 8", ["- [x] a", "- [ ] b (peso 7)"], 12], // 12,5 → 12
+    ["0,5 de 100", ["- [x] a (peso 0,5)", "- [ ] b (peso 99,5)"], 0], // 0,5 → 0
+    ["1 de 6", ["- [x] a", "- [ ] b (peso 5)"], 17], // 16,666… → 17
+    ["99,4 de 100", ["- [x] a (peso 99,4)", "- [ ] b (peso 0,6)"], 99], // 99,4 → 99
+  ])("%s → %d", (_, casillas, esperado) => {
+    expect(track(lines("## H0", ...(casillas as string[]))).percent).toBe(esperado);
   });
 });
 

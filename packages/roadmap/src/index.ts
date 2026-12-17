@@ -14,5 +14,5 @@ export const READER_NAME = "@kairos-board/roadmap";
 export const READER_VERSION = "0.1.0";
 
 export { parseRoadmap, isValidDate } from "./parse.js";
-export { roundHalfEven, summarizeProject, summarizeTrack, type SummarizeOptions } from "./summarize.js";
+export { summarizeProject, summarizeTrack, type SummarizeOptions } from "./summarize.js";
 export type * from "./types.js";
