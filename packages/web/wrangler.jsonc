@@ -4,7 +4,7 @@
 // - Raíz: desarrollo local con «wrangler pages dev».
 // - env.production: producción, con la D1 «kairos».
 // - env.preview: previews, con una D1 propia («kairos-preview»), ENVIRONMENT="preview" y sin OAuth.
-// Sin datos reales: los database_id son de relleno (devops los reemplaza al crear las bases).
+// Los database_id de production y preview son las bases D1 reales (no son secretos); el de la raíz es de relleno, solo para desarrollo local.
 // Secretos (nunca aquí; con «wrangler pages secret put»): el secreto de la OAuth App (solo producción) y
 // ALLOWED_GITHUB_IDS (H1-7: la lista real de ids no se versiona; si falta, no entra nadie).
 {
@@ -32,7 +32,7 @@
         {
           "binding": "DB",
           "database_name": "kairos",
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "48d1ff48-b26f-49ee-9fe7-9504ffe359ff",
           "migrations_dir": "../api/migrations"
         }
       ],
@@ -47,7 +47,7 @@
         {
           "binding": "DB",
           "database_name": "kairos-preview",
-          "database_id": "00000000-0000-0000-0000-000000000001",
+          "database_id": "0ff19be1-3416-460b-828a-03fd797aab29",
           "migrations_dir": "../api/migrations"
         }
       ],
