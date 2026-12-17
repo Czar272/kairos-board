@@ -8,6 +8,7 @@ import "./estilos/componentes/base.css";
 import "./estilos/componentes/tablero.css";
 import "./estilos/componentes/tarjetas.css";
 import "./estilos/componentes/dialogos.css";
+import "./estilos/componentes/detalle.css";
 import "./estilos/componentes/entrada.css";
 import "./estilos/movimiento.css";
 

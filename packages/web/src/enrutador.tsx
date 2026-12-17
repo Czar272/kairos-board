@@ -36,25 +36,32 @@ export function focoAlVolver(): string | null {
     : null;
 }
 
-export function navegar(path: string, opts: { replace?: boolean; volverFoco?: string } = {}): void {
+/**
+ * - `volverFoco`: la entrada actual recuerda qué enfocar cuando se vuelva a ella («atrás»).
+ * - `enfocar`: la entrada nueva lleva qué enfocar al llegar (Esc o «← Tablero» desde el detalle, W13).
+ */
+export function navegar(path: string, opts: { replace?: boolean; volverFoco?: string; enfocar?: string } = {}): void {
   const destino = safeHref(path) ?? "/";
+  const estado = opts.enfocar !== undefined ? { volverFoco: opts.enfocar } : null;
   if (opts.replace) {
-    window.history.replaceState(null, "", destino);
+    window.history.replaceState(estado, "", destino);
   } else {
-    // La entrada actual recuerda qué enfocar cuando se vuelva a ella.
     if (opts.volverFoco !== undefined) window.history.replaceState({ volverFoco: opts.volverFoco }, "");
-    window.history.pushState(null, "", destino);
+    window.history.pushState(estado, "", destino);
   }
   window.dispatchEvent(new Event(EVENTO));
 }
 
-export function Enlace(props: { to: string; children: ReactNode; className?: string; volverFoco?: string }) {
+export function Enlace(props: { to: string; children: ReactNode; className?: string; volverFoco?: string; enfocar?: string }) {
   const seguro = safeHref(props.to);
   if (seguro === null && import.meta.env.DEV) throw new Error("Enlace solo admite rutas internas");
   const alPulsar = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    navegar(seguro ?? "/", props.volverFoco !== undefined ? { volverFoco: props.volverFoco } : {});
+    navegar(seguro ?? "/", {
+      ...(props.volverFoco !== undefined ? { volverFoco: props.volverFoco } : {}),
+      ...(props.enfocar !== undefined ? { enfocar: props.enfocar } : {}),
+    });
   };
   return (
     <a href={safeHref(props.to) ?? "/"} className={props.className} onClick={alPulsar}>

@@ -128,7 +128,7 @@ export const TABLERO = {
 export const TARJETA = {
   sigue: "Sigue",
   alVolver: "Al volver",
-  esperando: "Esperando",
+  esperando: "Esperando:",
   mientrasTanto: "Mientras tanto",
   todoHecho: "todo hecho",
   proximaFecha: "Próxima fecha",
@@ -330,6 +330,28 @@ export const CONFIG = {
   salirFallo: "No se pudo cerrar la sesión. Vuelve a intentarlo.",
   borrarDispositivo: "Borrar los datos de este dispositivo",
   borrarDispositivoNota: NOTA_BORRADO,
+  // E2 (ux-tablero.md §12.6)
+  comoSeLee: "Cómo se lee un proyecto en la línea de tiempo",
+  saludo: "Saludo",
+  nombreSaludo: "Nombre en el saludo",
+  nombrePorDefecto: "Por defecto, tu login de GitHub.",
+  usarLogin: "Usar el login de GitHub",
+  nombreInvalido: "El nombre no puede llevar caracteres de control. Escríbelo de nuevo.",
+  colores: "Colores de proyecto",
+  coloresTexto:
+    "Cada proyecto empieza con un color que sale de su id, así que es el mismo en todos tus dispositivos. Cámbialo aquí; puedes repetir colores.",
+  alAzar: "Otra combinación al azar",
+  predeterminado: "Volver a lo predeterminado",
+  predeterminadoNota: "Devuelve el nombre del saludo y los colores a los de fábrica, y vuelve a mostrar las notas que descartaste.",
+  predeterminadoListo: "Listo: nombre, colores y notas volvieron a lo predeterminado.",
+} as const;
+
+// ---------- Nota de quietud (ux-tablero.md §11.5) ----------
+export const QUIETUD = {
+  ceja: "Una nota",
+  etiqueta: "Nota",
+  texto: (nombre: string, dias: number) => `${nombre} lleva ${dias} ${plural(dias, "día", "días")} sin moverse.`,
+  entendido: "Entendido",
 } as const;
 
 // ---------- Detalle y no encontrado ----------
@@ -359,6 +381,34 @@ export const DETALLE = {
   sinAvisos: "Sin avisos al leer el ROADMAP.",
   gestionar: "Renombrar, rotar el token o borrar este proyecto",
   sinEnvio: "Este proyecto todavía no tiene datos.",
+  borrador: " · alcance en borrador",
+  sinMeta: "sin meta escrita.",
+  siguiente: "siguiente ›",
+  mientrasTanto: "mientras tanto ›",
+  esperando: "Esperando: ",
+  todoHechoPista: "Todo hecho en esta pista.",
+  tareasAbiertas: (hechas: number, total: number) => `Tareas (${hechas} de ${total} hechas)`,
+  tareasCerradas: (total: number) => `Ver sus ${total} ${plural(total, "tarea", "tareas")}`,
+  pesoHito: (pct: string) => `${pct} del peso`,
+  riesgoHito: (dleft: number) =>
+    dleft <= 0 ? "vence hoy y lleva menos de la mitad" : dleft === 1 ? "falta 1 día y lleva menos de la mitad" : `faltan ${dleft} días y lleva menos de la mitad`,
+  // Historial (W14, ux §12.5)
+  historial: "Historial",
+  historialSub: "Avance por día, según tus envíos",
+  historialCargando: "Cargando el historial…",
+  historialFallo: "El historial no cargó.",
+  historialReintentar: "Reintentar",
+  historialVacio: "Todavía no hay historial: se arma con un envío por día.",
+  historialSinPct: "El historial no tiene porcentajes todavía.",
+  diasConAvance: (n: number) => `${n} ${plural(n, "día", "días")} con avance (los puntos).`,
+  hueco: (desde: string, hasta: string) => `El hueco del ${desde} al ${hasta}: el ROADMAP todavía no tenía casillas, así que no hay porcentaje.`,
+  alcanceCrecio: "Si la línea baja sin que deshicieras nada, es que agregaste tareas: el total creció.",
+  hoy: "Hoy",
+  verDatos: "Ver los datos por día",
+  columnas: ["Día", "Avance", "Peso hecho"] as const,
+  sinCasillas: "sin casillas",
+  pesoDia: (hecho: string, total: string) => `${hecho} de ${total}`,
+  tituloPagina: (n: string) => `${n} · Kairos`,
 } as const;
 
 export const NO_ENCONTRADO = {

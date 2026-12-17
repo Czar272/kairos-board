@@ -24,6 +24,7 @@ export type Accion =
   | { t: "board_ok"; board: Board }
   | { t: "board_error"; error: ApiError }
   | { t: "sin_red"; board: Board; guardadaEn: string }
+  | { t: "historia_cargando"; id: string }
   | { t: "historia_ok"; id: string; days: HistoryDay[] }
   | { t: "historia_error"; id: string }
   | { t: "no_autorizado" }

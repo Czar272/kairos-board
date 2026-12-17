@@ -14,11 +14,12 @@ import { focoAlVolver, navegar, useRuta } from "./enrutador";
 import { ESTADO_INICIAL, reducir } from "./estado/almacen";
 import { cargarTodo } from "./estado/cargar";
 import { avisarSalida, CANAL, esMensajeSalida, limpiarDispositivo } from "./estado/salir";
-import type { Accion, EstadoApp } from "./estado/tipos";
+import type { Accion, EstadoApp, EstadoHistoria } from "./estado/tipos";
 import { hoyLocal } from "./logica/fechas";
 import { fechaHora, horaMinuto } from "./logica/formato";
-import { guardarCopia, leerCopia, leerPrefs } from "./prefs/prefs";
-import { APP, textoErrorApi } from "./textos";
+import { guardarCopia, guardarPrefs, leerCopia, leerPrefs, type Prefs } from "./prefs/prefs";
+import { resolverColores } from "./logica/colores";
+import { APP, DETALLE, textoErrorApi } from "./textos";
 import { Icono } from "./componentes/comunes/Iconos";
 
 const esDeRed = (e: ApiError) => e.kind === "network" || e.kind === "timeout";
@@ -42,6 +43,9 @@ function dispositivo() {
   };
 }
 
+// (corrección 1 de E2) Sin red no se pide el historial: el que falta cuenta como `error` (con «Reintentar»).
+const HISTORIA_SIN_RED: EstadoHistoria = { estado: "error" };
+
 export function App() {
   const [estado, despacharBase] = useReducer(reducir, ESTADO_INICIAL);
   const estadoRef = useRef<EstadoApp>(estado);
@@ -51,11 +55,14 @@ export function App() {
   const [loginError] = useState(leerLoginError);
   const [actualizando, setActualizando] = useState(false);
   const [cargadoEn, setCargadoEn] = useState<string | null>(null);
-  const [configAbierta, setConfigAbierta] = useState(false);
+  const [configAbierta, setConfigAbierta] = useState<false | "inicio" | "proyectos">(false);
+  const [versionPrefs, setVersionPrefs] = useState(0);
   const [estadoSalir, setEstadoSalir] = useState<EstadoSalir>({ k: "listo" });
   const [anuncio, setAnuncio] = useState("");
 
   const cargaRef = useRef<AbortController | null>(null);
+  // (corrección 2 de E2) Un AbortController por proyecto: reintentar en B no aborta el historial de A.
+  const historiaRef = useRef<Map<string, AbortController>>(new Map());
   const canalRef = useRef<BroadcastChannel | null>(null);
   const noAutorizadoRef = useRef<() => void>(() => {});
 
@@ -66,6 +73,8 @@ export function App() {
   const abortarCarga = useCallback(() => {
     cargaRef.current?.abort();
     cargaRef.current = null;
+    for (const c of historiaRef.current.values()) c.abort();
+    historiaRef.current.clear();
     setActualizando(false);
   }, []);
 
@@ -105,14 +114,34 @@ export function App() {
     });
   }, [api]);
 
+  // (W22) «Reintentar» del historial en el detalle: pide solo ese historial, nunca el board.
+  const reintentarHistoria = useCallback(
+    (id: string) => {
+      historiaRef.current.get(id)?.abort();
+      const ctrl = new AbortController();
+      historiaRef.current.set(id, ctrl);
+      despacharBase({ t: "historia_cargando", id });
+      void (async () => {
+        let h: Awaited<ReturnType<typeof api.history>> | null = null;
+        try {
+          h = await api.history(id, { signal: ctrl.signal });
+        } catch {
+          h = null;
+        }
+        if (ctrl.signal.aborted) return;
+        if (historiaRef.current.get(id) === ctrl) historiaRef.current.delete(id);
+        if (h !== null && h.ok) despacharBase({ t: "historia_ok", id, days: h.value.days });
+        else if (h === null || h.error.kind !== "abortado") despacharBase({ t: "historia_error", id });
+      })();
+    },
+    [api],
+  );
+
   // Arranque: una sola carga (sin sondeo, W22). Al desmontar se aborta lo que esté en vuelo.
   useEffect(() => {
     cargar();
-    return () => {
-      cargaRef.current?.abort();
-      cargaRef.current = null;
-    };
-  }, [cargar]);
+    return abortarCarga;
+  }, [cargar, abortarCarga]);
 
   // ?login_error= se lee una vez y se quita de la URL, conservando el resto.
   useEffect(() => {
@@ -129,9 +158,7 @@ export function App() {
     canalRef.current = c;
     c.onmessage = (e: MessageEvent) => {
       if (!esMensajeSalida(e.data)) return;
-      cargaRef.current?.abort();
-      cargaRef.current = null;
-      setActualizando(false);
+      abortarCarga();
       setConfigAbierta(false);
       despacharBase({ t: "salio" });
       navegar("/", { replace: true });
@@ -140,7 +167,7 @@ export function App() {
       c.close();
       if (canalRef.current === c) canalRef.current = null;
     };
-  }, []);
+  }, [abortarCarga]);
 
   // (W25) Copia sin red: solo con sesión vigente y datos frescos del servidor.
   useEffect(() => {
@@ -198,7 +225,18 @@ export function App() {
   const ahora = new Date();
   const hoy = hoyLocal(ahora);
   const board = estado.board;
-  const prefs = useMemo(() => (board === null ? null : leerPrefs(localStorage, board.user.login)), [board]);
+  // versionPrefs: se vuelve a leer tras guardar (nombre, colores, notas vistas).
+  const prefs = useMemo(() => (board === null ? null : leerPrefs(localStorage, board.user.login)), [board, versionPrefs]);
+  const guardarPreferencias = useCallback((p: Prefs) => {
+    guardarPrefs(localStorage, p);
+    setVersionPrefs((v) => v + 1);
+  }, []);
+
+  // (ux §12.5) document.title: «‹nombre› · Kairos» en el detalle; «Kairos» en lo demás.
+  const nombreDetalle = ruta.nombre === "proyecto" ? (board?.projects.find((x) => x.id === ruta.id)?.name ?? null) : null;
+  useEffect(() => {
+    document.title = nombreDetalle !== null && estado.sesion !== "anon" ? DETALLE.tituloPagina(nombreDetalle) : APP.marca;
+  }, [nombreDetalle, estado.sesion]);
 
   if (estado.sesion === "comprobando") return <Cargando hoy={hoy} />;
 
@@ -227,11 +265,37 @@ export function App() {
   let pantalla;
   if (ruta.nombre === "tablero") {
     pantalla = (
-      <Tablero board={board} historias={estado.historias} prefs={prefs} hoy={hoy} hora={ahora.getHours()} api={api} despachar={despachar} />
+      <Tablero
+        board={board}
+        historias={estado.historias}
+        prefs={prefs}
+        hoy={hoy}
+        hora={ahora.getHours()}
+        api={api}
+        despachar={despachar}
+        onGuardarPrefs={guardarPreferencias}
+      />
     );
   } else if (ruta.nombre === "proyecto") {
     const p = board.projects.find((x) => x.id === ruta.id);
-    pantalla = p === undefined ? <NoEncontrado proyecto /> : <Detalle proyecto={p} />;
+    const colores = resolverColores(
+      board.projects.map((x) => x.id),
+      prefs.colores,
+    );
+    pantalla =
+      p === undefined ? (
+        <NoEncontrado proyecto />
+      ) : (
+        <Detalle
+          key={p.id}
+          proyecto={p}
+          color={colores[p.id] ?? 1}
+          historia={estado.historias[p.id] ?? (estado.sesion === "sin_red" ? HISTORIA_SIN_RED : undefined)}
+          hoy={hoy}
+          onReintentarHistoria={() => reintentarHistoria(p.id)}
+          onGestionar={() => setConfigAbierta("proyectos")}
+        />
+      );
   } else {
     pantalla = <NoEncontrado proyecto={false} />;
   }
@@ -242,7 +306,7 @@ export function App() {
 
   return (
     <>
-      <CabeceraApp actualizando={actualizando} onActualizar={cargar} onConfigurar={() => setConfigAbierta(true)} anuncio={anuncio} />
+      <CabeceraApp actualizando={actualizando} onActualizar={cargar} onConfigurar={() => setConfigAbierta("inicio")} anuncio={anuncio} />
       {estado.sesion === "sin_red" && estado.copiaGuardadaEn !== null ? (
         <p className="wrap strip-note">
           <Icono nombre="info" />
@@ -280,11 +344,14 @@ export function App() {
         </div>
       ) : null}
       {pantalla}
-      {configAbierta ? (
+      {configAbierta !== false ? (
         <Configuracion
           board={board}
           api={api}
           despachar={despachar}
+          prefs={prefs}
+          onGuardarPrefs={guardarPreferencias}
+          enProyectos={configAbierta === "proyectos"}
           estadoSalir={estadoSalir}
           onSalir={() => void salir()}
           onBorrarDispositivo={() => void terminarSalida("borrado")}

@@ -43,12 +43,14 @@
 
 .foot { padding-top: var(--sp-6); padding-bottom: var(--sp-6); font-size: var(--fs-xs); }
 
-/* Detalle mínimo */
-.detalle .pista { margin-top: var(--sp-5); }
-.detalle .pista h2 { margin: 0; font: 700 var(--fs-l)/1.25 var(--font-display); }
-.detalle .hitos { margin: var(--sp-3) 0 0; padding-left: 0; list-style: none; display: grid; gap: var(--sp-3); }
-.detalle .hitos p { margin: 0; }
-.detalle .row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+/* Nota de quietud: una sola, amable; se descarta con «Entendido» (ux §11.5) */
+.qnote { position: relative; padding: var(--sp-3) var(--sp-4); background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--pc, var(--ink-2)); border-radius: var(--radius); box-shadow: var(--card-shadow); font-size: var(--fs-s); line-height: 1.45; }
+.qnote .eyebrow { display: flex; align-items: center; gap: .4rem; margin: 0 0 .2rem; color: var(--ink-2); font-size: var(--fs-xs); }
+.qnote .eyebrow .mono { height: 1.15rem; min-width: 1.5rem; font-size: .6875rem; }
+.qnote p { margin: 0; overflow-wrap: anywhere; }
+.qnote .main { font-size: var(--fs-m); }
+.qnote .sub { margin-top: .2rem; }
+.qnote .linkbtn { margin-top: var(--sp-2); font-size: var(--fs-xs); min-height: 1.5rem; }
 
 @media (max-width: 60rem) {
   .hello, .today-box { grid-template-columns: minmax(0, 1fr); }

@@ -39,3 +39,48 @@ dialog.modal { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 
   .tokenbox button { border-left: 0; border-top: 1.5px solid var(--ink); min-height: 2.75rem; }
   .prow { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Configuración (E2, ux §12.6): figura «Cómo se lee», saludo y colores */
+.cfg fieldset { border: 0; padding: 0; margin: var(--sp-5) 0 0; min-width: 0; }
+.cfg fieldset > legend { padding: 0; font-weight: 700; font-size: var(--fs-m); margin-bottom: var(--sp-2); font-family: var(--font-display); }
+.cfg .field2 { margin-bottom: .3rem; }
+.cfg .actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
+.cfg .cuenta .actions { margin-top: var(--sp-5); }
+.cfg .hint .linkbtn, .cfg .actions .linkbtn { min-height: 1.5rem; }
+.howto { margin: var(--sp-3) 0 0; padding: var(--sp-3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--bg); font-family: var(--font-ui); }
+.howto .hw { display: grid; grid-template-columns: 6.5rem 1fr; align-items: end; }
+.howto .hw + .hw { border-top: 1px dotted var(--rule); }
+.howto .hw-l { font-size: .75rem; padding: 0 .4rem .3rem 0; line-height: 1.2; }
+.howto .hw-c { position: relative; height: 2.6rem; }
+.howto .hw-b { position: absolute; bottom: .3rem; height: 1.1rem; border: 1.5px solid var(--p1); border-radius: var(--radius); background: var(--surface) repeating-linear-gradient(-45deg, var(--p1) 0 1.25px, transparent 1.25px 6px); font-size: .6875rem; font-weight: 700; line-height: .9rem; padding-left: .2rem; overflow: hidden; }
+.howto .hw-b i { position: absolute; inset: 0 auto 0 0; background: var(--p1); z-index: 0; }
+.howto .hw-b span { position: relative; z-index: 1; background: var(--surface); padding: 0 .2rem; border-radius: 2px; }
+.howto .hw-f { position: absolute; bottom: 1.4rem; transform: translateX(-100%); font-size: .6875rem; color: var(--ink-2); padding-right: .2rem; border-right: 1.5px solid var(--p1); line-height: 1; white-space: nowrap; }
+.howto .hw-s { position: absolute; bottom: 1.4rem; font-size: .6875rem; color: var(--ink-2); padding-left: .2rem; border-left: 1.5px solid var(--p1); line-height: 1; white-space: nowrap; }
+.howto .s0 { left: 0; }
+.howto .b1 { left: 0; width: calc(30% - 3px); }
+.howto .b2 { left: calc(30% + 4px); width: calc(52% - 4px); }
+.howto .b3 { left: 0; width: calc(62% - 3px); }
+.howto .f30 { left: 30%; }
+.howto .f62 { left: 62%; }
+.howto .f82 { left: 82%; }
+.howto .hw-b .f100 { width: 100%; }
+.howto .hw-b .f60 { width: 60%; }
+.howto .hw-b .f33 { width: 33%; }
+.howto figcaption { margin-top: var(--sp-2); font-family: var(--font-body); font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.5; }
+.howto figcaption b { color: var(--ink); }
+.colors { display: grid; gap: var(--sp-2); }
+.cfg .colrow { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--sp-3); align-items: center; margin: 0; padding: var(--sp-1) 0; border: 0; border-top: 1px dotted var(--rule); }
+.cfg .colrow > legend { float: left; margin: 0; padding: 0; font-weight: 400; font-size: var(--fs-s); display: flex; gap: .4rem; align-items: center; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-body); }
+.colrow legend .mono { height: 1.2rem; min-width: 1.6rem; font-size: .6875rem; flex: none; }
+.sws { display: flex; flex-wrap: wrap; gap: .35rem; }
+.sws label { position: relative; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--pc); cursor: pointer; }
+.sws input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.sws label:has(input:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.sws label:has(input:checked)::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--on-p); font: 700 .8rem/1 var(--font-ui); }
+.sws label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+@media (max-width: 40rem) {
+  .cfg .colrow { grid-template-columns: minmax(0, 1fr); }
+  .cfg .colrow > legend { float: none; }
+}

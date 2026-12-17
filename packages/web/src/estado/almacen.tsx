@@ -38,6 +38,8 @@ export function reducir(e: EstadoApp, a: Accion): EstadoApp {
       return e.board !== null ? { ...e, error: a.error } : { ...e, sesion: "error", error: a.error };
     case "sin_red":
       return { ...e, sesion: "sin_red", board: a.board, copiaGuardadaEn: a.guardadaEn, error: null };
+    case "historia_cargando":
+      return { ...e, historias: { ...e.historias, [a.id]: { estado: "cargando" } } };
     case "historia_ok":
       return { ...e, historias: { ...e.historias, [a.id]: { estado: "lista", days: a.days } } };
     case "historia_error":

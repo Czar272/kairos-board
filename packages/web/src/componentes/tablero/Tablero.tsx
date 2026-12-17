@@ -4,6 +4,7 @@ import type { ClienteApi } from "../../api/cliente";
 import type { Board, Proyecto } from "../../api/tipos";
 import type { Accion, EstadoHistoria } from "../../estado/tipos";
 import { resolverColores, type ColorIndice } from "../../logica/colores";
+import { candidatoQuietud, notaVisible } from "../../logica/quietud";
 import { resumir } from "../../logica/resumen";
 import { saludo } from "../../logica/saludo";
 import { planificar } from "../../logica/urgencia";
@@ -11,6 +12,7 @@ import type { Prefs } from "../../prefs/prefs";
 import { APP, resumenTexto, TABLERO } from "../../textos";
 import { TokenUnaVez } from "../config/TokenUnaVez";
 import { Encabezado } from "./Encabezado";
+import { NotaQuietud } from "./NotaQuietud";
 import { ParaHoy } from "./ParaHoy";
 import { PrimerosPasos } from "./PrimerosPasos";
 import { Tarjeta, TarjetaSinEnvio } from "./Tarjeta";
@@ -23,6 +25,7 @@ export function Tablero(props: {
   hora: number;
   api: ClienteApi;
   despachar: (a: Accion) => void;
+  onGuardarPrefs: (p: Prefs) => void;
 }) {
   const idProyectos = useId();
   const idPausa = useId();
@@ -37,10 +40,21 @@ export function Tablero(props: {
   );
   const texto = board.projects.length === 0 || plan.activos.length + plan.inactivos.length === 0 ? "" : resumenTexto(resumir(plan, props.historias, hoy));
   const color = (id: string) => colores[id] ?? 1;
+  // (W15) Una sola nota, para el más quieto que no sea el de «Para hoy»; «Entendido» guarda su clave.
+  const quieto = candidatoQuietud(plan.activos, props.historias, hoy, plan.activos[0]?.proyecto.id ?? null);
+  const vistas = props.prefs.notasVistas ?? [];
+  const entendido = (clave: string) => {
+    props.onGuardarPrefs({ ...props.prefs, notasVistas: [...vistas.filter((k) => k !== clave), clave].slice(-20) });
+    document.querySelector<HTMLElement>("main h1")?.focus();
+  };
+  const nota =
+    quieto !== null && notaVisible(quieto, vistas) ? (
+      <NotaQuietud candidato={quieto} color={color(quieto.fila.proyecto.id)} onEntendido={() => entendido(quieto.clave)} />
+    ) : null;
 
   return (
     <main id="principal">
-      <Encabezado hoy={hoy} saludo={saludo(props.hora, props.prefs.nombre ?? null, board.user.login)} resumen={texto} />
+      <Encabezado hoy={hoy} saludo={saludo(props.hora, props.prefs.nombre ?? null, board.user.login)} resumen={texto} nota={nota} />
       {board.projects.length === 0 ? (
         <PrimerosPasos api={props.api} despachar={props.despachar} onCreado={(project, t, server) => setToken({ token: t, project, server })} />
       ) : (

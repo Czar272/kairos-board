@@ -3,11 +3,12 @@
   "compilerOptions": {
     "module": "Preserve",
     "moduleResolution": "Bundler",
-    "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"],
     "noEmit": true,
     "declaration": false,
     "sourceMap": false
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "test/build", "test/estatico"]
+  "include": ["vite.config.ts", "vitest.config.ts", "test/build", "test/estatico", "test/componentes/auditoria-e2.test.tsx", "src/globales.d.ts"]
 }

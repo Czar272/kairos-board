@@ -5,7 +5,7 @@ import type { Milestone, Proyecto } from "../../api/tipos";
 import { Enlace } from "../../enrutador";
 import { varColor, type ColorIndice } from "../../logica/colores";
 import { diaLocalDeInstante } from "../../logica/fechas";
-import { fechaCorta, formatoPeso } from "../../logica/formato";
+import { fechaCorta, formatoPeso, unirLista } from "../../logica/formato";
 import { anchosSegmentos, pctCss } from "../../logica/gantt";
 import { riesgoDeFila, riesgoTexto } from "../../logica/riesgo";
 import { TAREA_SIN_TEXTO } from "../../logica/siguiente";
@@ -64,7 +64,7 @@ function Hechos(props: { fila: Fila }) {
       filas.push({ dt: fila.inactivo ? TARJETA.alVolver : TARJETA.sigue, dd: linea(pre + (t.next.task || TAREA_SIN_TEXTO), t.next.milestone) });
     } else if (t.next.waiting_on.length > 0 || t.next.meanwhile !== null) {
       if (t.next.waiting_on.length > 0) {
-        filas.push({ dt: TARJETA.esperando, dd: linea(pre + t.next.waiting_on.join(" y "), t.next.milestone) });
+        filas.push({ dt: TARJETA.esperando, dd: linea(pre + unirLista(t.next.waiting_on), t.next.milestone) });
       }
       if (t.next.meanwhile !== null) {
         filas.push({ dt: TARJETA.mientrasTanto, dd: linea(t.next.meanwhile.task || TAREA_SIN_TEXTO, t.next.meanwhile.milestone) });

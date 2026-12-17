@@ -11,5 +11,5 @@
     "sourceMap": false
   },
   "include": ["src", "test/logica", "test/componentes", "test/datos"],
-  "exclude": ["src/sw/sw.ts"]
+  "exclude": ["src/sw/sw.ts", "test/componentes/auditoria-e2.test.tsx"]
 }
